@@ -172,6 +172,7 @@ export interface OfficerView {
   scene_id: string | null;
   focus: boolean;
   dtmf: string | null;
+  guessed?: boolean;
   queue: QueuedOrder[];
 }
 

@@ -14,12 +14,12 @@ from tests.conftest import Session, configure, make_client
 def test_health_reports_the_llm_setup(client: TestClient) -> None:
     health = client.get("/api/health").json()
     assert health["ok"] and health["live_ready"] is False
-    assert health["llm"]["provider"] == "mock" and health["cases"] == ["vault_breach"]
+    assert health["llm"]["provider"] == "mock" and "ghost_in_vault" in health["cases"]
 
 
 def test_case_library_lists_classic_and_generated(client: TestClient) -> None:
     library = client.get("/api/cases").json()
-    assert library["classic"][0]["id"] == "vault_breach" and library["classic"][0]["suspects"] == 4
+    assert library["classic"][0]["id"] == "ghost_in_vault" and library["classic"][0]["suspects"] == 3
     assert library["generated"] == []
 
 

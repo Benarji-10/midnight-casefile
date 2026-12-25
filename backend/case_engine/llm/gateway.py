@@ -134,6 +134,9 @@ class LLMGateway:
     # ---- configuration ----------------------------------------------------------------------
     @property
     def provider(self) -> str:
+        # Offline mode: force deterministic mock storyteller unless explicitly turned off.
+        if self.settings.offline_mode:
+            return "mock"
         p = self.settings.llm_provider.strip().lower()
         return p if (p == "mock" or self.settings.llm_api_key.strip()) else "mock"
 

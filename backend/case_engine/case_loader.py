@@ -75,9 +75,15 @@ def load_any_case(case_id: str, repo: Any, variant_id: str | None = None, seed: 
     return load_raw_case(CaseFile.model_validate(row["case"]), variant_id, seed, randomize, directory)
 
 
+PRIMARY_CASE_ID = "ghost_in_vault"
+
+
 def case_summaries(directory: str | Path | None = None) -> list[dict]:
+    ids = list_case_ids(directory)
+    # Single offline story mode: expose the primary story when present (keep vault_breach.json on disk for tests).
+    ordered = [PRIMARY_CASE_ID] if PRIMARY_CASE_ID in ids else ids
     out = []
-    for case_id in list_case_ids(directory):
+    for case_id in ordered:
         raw = read_case_file(case_id, directory)
         out.append({"id": raw.id, "title": raw.title, "tagline": raw.tagline, "source": raw.source,
                     "suspects": sum(1 for c in raw.characters if c.kind == "suspect"), "theme": raw.theme})

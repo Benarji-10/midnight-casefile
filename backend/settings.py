@@ -36,7 +36,10 @@ class Settings(BaseSettings):
     tts_start_s: float = 0.6
     words_per_s: float = 2.6
 
-    # LLM. Without LLM_API_KEY every call uses the deterministic offline mock.
+    # LLM. Live AI backend reacts as distinct voice-first NPCs whenever LLM_API_KEY is set;
+    # otherwise (or on provider error) falls back automatically to the deterministic mock.
+    # Note: casegen (dynamic story creation) remains commented out in main.py / http_routes.py.
+    offline_mode: bool = False
     llm_provider: str = "gemini"
     llm_api_key: str = ""
     llm_base_url: str = ""

@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 import { Crosshair, Send } from "lucide-react";
 import type { SuspectView } from "../types";
 import { cx, firstNameOf, type CastIndex } from "../lib/format";
-import { Avatar } from "./Avatar";
+import { CharacterVisual } from "./CharacterVisual";
 import { Meter } from "./Meter";
 
 interface SuspectCardProps {
@@ -26,7 +26,9 @@ export function SuspectCard({ suspect, cast, speaking, canGuess, canOrder, onGue
     >
       {suspect.guessed && <span className="ribbon">Your call</span>}
       <header className="suspect-head">
-        <Avatar name={suspect.name} color={suspect.color} size={34} speaking={speaking} />
+        <div className={cx("suspect-portrait-wrap", speaking && "suspect-portrait-talk")}>
+          <CharacterVisual id={suspect.id} name={suspect.name} color={suspect.color} speaking={speaking} />
+        </div>
         <div className="suspect-name">
           <h3>{suspect.name}</h3>
           <p>{suspect.role}</p>

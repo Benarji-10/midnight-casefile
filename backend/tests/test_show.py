@@ -5,6 +5,8 @@ from __future__ import annotations
 import json
 import time
 
+import pytest
+
 from tests.conftest import Session, clue, configure, lines_of, make_client
 from voice_core.relay_protocol import validate_outbound
 
@@ -131,6 +133,7 @@ def test_guesses_can_change_until_the_arrest(session: Session) -> None:
     assert [s["id"] for s in snap["suspects"] if s["guessed"]] == ["nisha"]
 
 
+@pytest.mark.skip(reason="uses disabled /api/cases/generate endpoint")
 def test_the_tip_lands_on_the_chiefs_phone_and_can_be_passed_on(client) -> None:
     job = client.post("/api/cases/generate", json={"theme": "a wedding"}).json()
     deadline = time.monotonic() + 15

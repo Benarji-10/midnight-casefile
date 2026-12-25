@@ -1,0 +1,606 @@
+{
+  "id": "ghost_in_vault",
+  "title": "The Ghost in the Vault",
+  "tagline": "A biometric ledger vanished from Meridian Reserve. The Crime Branch's best agent was sent to solve it — trust no badge.",
+  "source": "classic",
+  "theme": "inside job heist",
+  "setting": {
+    "location": "Meridian Reserve Vault, Nariman Point, Mumbai",
+    "night_of": "Saturday 19 December",
+    "crime_time": "01:42",
+    "stolen_item": "Bearer bond ledger & encrypted audit drive"
+  },
+  "briefing": {
+    "greeting": "{address}, Inspector Aryan Sen here. Meridian Reserve, Nariman Point. Someone cut the laser grid at one forty-two this morning and walked out with the bearer bond ledger and audit drive. Vault Director Rhea Kapoor controls the outer hatch, and our own team has been given full clearance. Meera and Kabir are standing by. Give us the word and we'll start.",
+    "items": [
+      "F_HEIST",
+      "E_LASER_CUT",
+      "F_RHEA_ACCESS"
+    ]
+  },
+  "characters": [
+    {
+      "id": "rhea",
+      "name": "Rhea Kapoor",
+      "role": "Vault Operations Director, Meridian Reserve",
+      "kind": "suspect",
+      "dtmf": "1",
+      "aliases": ["rhea", "rhea kapoor", "kapoor", "director", "vault director"],
+      "voice": {
+        "elevenlabs": "SET_VOICE_ID-v4",
+        "lang_slot": "en-IN",
+        "sim": {"gender": "female", "lang": "en-IN", "pitch": 1.06, "rate": 1.0},
+        "audio_tags": ["serious", "nervous"]
+      },
+      "persona": {
+        "bio": "Thirty-eight, razor-sharp operations director who built Meridian's audit protocols. Terrified her career is over because someone is framing her for the breach.",
+        "public": "Controls vault schedules, the service hatch, and the frozen audit ledger.",
+        "speech_style": "Crisp, defensive at first, deeply observant once she realizes someone else is covering their tracks.",
+        "greeting": "Rhea Kapoor. Let's make this quick — half the board already thinks I opened that door myself.",
+        "greeting_again": "Back again? Have you checked the real override logs yet?",
+        "deflections": [
+          "Ask Security why the corridor cameras went black, not me.",
+          "I didn't touch the vault door. Check the hatch log if you want."
+        ],
+        "refusal_line": "That's enough. I want legal counsel before another word.",
+        "wrong_accusation_line": "I stepped out for a phone call, Inspector. I didn't erase your own officer's debt audit."
+      },
+      "psych": {
+        "stress": 30,
+        "trust": 35,
+        "composure": 0.65,
+        "susceptibility": {"empathy": 1.3, "rapport": 1.1, "pressure": 0.85, "evidence": 1.2, "accusation": 1.1},
+        "lawyer_up_at": 95
+      },
+      "knowledge": [
+        {
+          "item": "F_RHEA_ACCESS",
+          "level": "free",
+          "spoken": "Yes, I manage the service hatch code. Only I can arm it after midnight."
+        },
+        {
+          "item": "F_LEDGER_CONTENT",
+          "level": "free",
+          "spoken": "That drive wasn't just bearer bonds. It carried a sealed blackmail and offshore-debt audit naming senior city officials and police insiders."
+        },
+        {
+          "item": "E_HATCH_LOG",
+          "level": "guarded",
+          "trust_gte": 40,
+          "stress_gte": 55,
+          "spoken": "The hatch sensor tripped at one twenty-eight when I stepped outside for a private call. It relocked at one thirty-one — eleven minutes before the vault was breached."
+        },
+        {
+          "item": "F_OFFSHORE_DEBT",
+          "level": "secret",
+          "requires_broken": ["L_RHEA_DESK"],
+          "spoken": "Wait — there was one flagged Crime Branch name on that audit. A massive offshore debt buried under badge zero-nine. That belonged to Inspector Aryan Sen."
+        },
+        {
+          "item": "F_RHEA_CALL",
+          "level": "secret",
+          "requires_broken": ["L_RHEA_DESK"],
+          "spoken": "Fine! I wasn't at my desk. I went to the terrace at one twenty-eight to argue with my brother — not to rob my own vault."
+        }
+      ]
+    },
+    {
+      "id": "devraj",
+      "name": "Devraj Nair",
+      "role": "Night Shift Security Chief",
+      "kind": "suspect",
+      "dtmf": "2",
+      "aliases": ["devraj", "devraj nair", "nair", "security chief", "guard"],
+      "voice": {
+        "elevenlabs": "SET_VOICE_ID-v4",
+        "lang_slot": "en-US",
+        "sim": {"gender": "male", "lang": "en-IN", "pitch": 0.84, "rate": 0.94},
+        "audio_tags": ["sighs", "gruff"]
+      },
+      "persona": {
+        "bio": "Fifty-one, veteran night security chief who follows badges and rank blindly. Frightened after being waved past by someone carrying Crime Branch authority.",
+        "public": "Runs Gate 2, night patrols, and the manual lobby sign-in register.",
+        "speech_style": "Blunt, clipped, uneasy whenever Crime Branch badge numbers come up.",
+        "greeting": "Devraj Nair. I logged every shift on time. What are you checking?",
+        "greeting_again": "Look, I already told you what happened at Gate 2.",
+        "deflections": [
+          "I just follow orders from senior officers.",
+          "If a badge clears the gate, I don't argue with it."
+        ],
+        "refusal_line": "I'm done talking without my union rep.",
+        "wrong_accusation_line": "I let a Crime Branch badge walk right past me because I trusted the uniform. Don't pin this on me."
+      },
+      "psych": {
+        "stress": 28,
+        "trust": 38,
+        "composure": 0.6,
+        "susceptibility": {"empathy": 1.1, "rapport": 1.25, "pressure": 1.15, "evidence": 1.1, "accusation": 1.2},
+        "lawyer_up_at": 95
+      },
+      "knowledge": [
+        {
+          "item": "F_DEVRAJ_HALLWAY",
+          "level": "free",
+          "spoken": "I saw Rhea Kapoor step away from her desk toward the terrace at one twenty-eight. The corridor was empty again by one thirty-one."
+        },
+        {
+          "item": "F_UNMARKED_SEDAN",
+          "level": "guarded",
+          "trust_gte": 42,
+          "stress_gte": 55,
+          "spoken": "An unmarked matte-grey sedan pulled up behind Gate 2 at one thirty. It didn't have Meridian tags — it had a Crime Branch dashboard pass."
+        },
+        {
+          "item": "F_CRIME_BRANCH_OVERRIDE",
+          "level": "secret",
+          "requires_broken": ["L_DEVRAJ_GATE"],
+          "spoken": "Okay, stop pushing! A tall officer in a metallic leather jacket flashed a Crime Branch badge and ordered me to shut down the lobby sweep at one thirty-two. He had an earpiece and aviator shades — it looked just like Inspector Sen."
+        }
+      ]
+    },
+    {
+      "id": "nikhil",
+      "name": "Nikhil Verma",
+      "role": "Former Systems Engineer (terminated)",
+      "kind": "suspect",
+      "dtmf": "3",
+      "aliases": ["nikhil", "nikhil verma", "verma", "engineer"],
+      "voice": {
+        "elevenlabs": "SET_VOICE_ID-v4",
+        "lang_slot": "en-AU",
+        "sim": {"gender": "male", "lang": "en-IN", "pitch": 1.02, "rate": 1.05},
+        "audio_tags": ["nervous", "irritated"]
+      },
+      "persona": {
+        "bio": "Twenty-nine, brilliant systems engineer fired by Rhea three weeks ago. Bitter and defensive, but smart enough to notice someone cloned his old credentials from a police terminal.",
+        "public": "Built Meridian's laser grid; terminated last month after a dispute with Rhea.",
+        "speech_style": "Fast, sarcastic, technical; cooperates eagerly when treated with respect.",
+        "greeting": "Yeah, yeah, blame the guy who got fired. What do you want?",
+        "greeting_again": "Seriously? Go trace the police VPN instead of bothering me.",
+        "deflections": [
+          "My tokens died the day HR took my laptop.",
+          "Check the certificates — I didn't touch the grid."
+        ],
+        "refusal_line": "Call my lawyer. I'm not being your scapegoat.",
+        "wrong_accusation_line": "My keys were revoked weeks ago! You're arresting the loudmouth while the ghost walks out your front door."
+      },
+      "psych": {
+        "stress": 35,
+        "trust": 28,
+        "composure": 0.45,
+        "susceptibility": {"empathy": 1.35, "rapport": 1.3, "pressure": 0.9, "evidence": 1.25, "accusation": 1.1},
+        "lawyer_up_at": 95
+      },
+      "knowledge": [
+        {
+          "item": "F_NIKHIL_CAR",
+          "level": "free",
+          "spoken": "I drove past Gate 2 around one thirty-five to grab food down the block. Saw a guy in a dark leather jacket flashing a police badge at Devraj."
+        },
+        {
+          "item": "F_REVOKED_KEY",
+          "level": "free",
+          "spoken": "HR killed my engineer login at six P M on the day I left. I couldn't disarm a toaster in that building."
+        },
+        {
+          "item": "E_VPN_CERT",
+          "level": "guarded",
+          "trust_gte": 40,
+          "stress_gte": 58,
+          "spoken": "Look at my alert dump. Somebody cloned my old maintenance cert over a live Crime Branch VPN tunnel at one thirty-eight."
+        },
+        {
+          "item": "F_CLONED_TOKEN",
+          "level": "secret",
+          "requires_broken": ["L_NIKHIL_NET"],
+          "spoken": "Fine, I kept a read-only monitor running because I knew Meridian had sloppy admins! The spoofed override command didn't come from me — it rode straight out of Crime Branch Unit zero-nine."
+        }
+      ]
+    },
+    {
+      "id": "vikramaditya",
+      "name": "Vikramaditya Rao",
+      "role": "External Security Auditor",
+      "kind": "precinct",
+      "aliases": ["vikramaditya", "rao", "auditor", "security auditor"],
+      "voice": {
+        "elevenlabs": "SET_VOICE_ID-v4",
+        "lang_slot": "en-GB",
+        "sim": {"gender": "male", "lang": "en-IN", "pitch": 0.9, "rate": 0.96},
+        "audio_tags": ["serious"]
+      },
+      "persona": {
+        "bio": "Forty-six, incorruptible external auditor hired by the Reserve Bank to trace intrusions. Calm, precise, follows packet logs wherever they point.",
+        "public": "Audits Meridian's remote overrides, VPN certificates, and kill-switch logs.",
+        "speech_style": "Measured, technical, objective.",
+        "greeting": "Vikramaditya Rao. I pulled the raw audit mirror before anyone could scrub it.",
+        "greeting_again": "The deeper trace just finished compiling.",
+        "not_ready_line": "The VPN route trace is still resolving through the relay server. Check back shortly.",
+        "deflections": ["I only report what the signed packets show."]
+      },
+      "psych": {"stress": 10, "trust": 78, "composure": 0.95},
+      "knowledge": [
+        {
+          "item": "E_OVERRIDE_LOG",
+          "level": "free",
+          "spoken": "The laser grid wasn't cut by wire cutters. It received a signed police emergency override command at one forty-one."
+        },
+        {
+          "item": "E_UNIT09_TRACE",
+          "level": "free",
+          "available_after_s": 50,
+          "spoken": "The full relay trace is back. That override certificate was issued from Crime Branch Unit zero-nine — the encrypted field terminal assigned to Inspector Aryan Sen."
+        }
+      ]
+    },
+    {
+      "id": "ananya",
+      "name": "Dr. Ananya Deshmukh",
+      "role": "Forensics & CCTV Analyst",
+      "kind": "precinct",
+      "aliases": ["ananya", "deshmukh", "forensics", "cctv", "lab"],
+      "voice": {
+        "elevenlabs": "SET_VOICE_ID-v4",
+        "lang_slot": "en-IN",
+        "sim": {"gender": "female", "lang": "en-IN", "pitch": 1.12, "rate": 1.02},
+        "audio_tags": ["serious", "concerned"]
+      },
+      "persona": {
+        "bio": "Thirty-five, sharp forensic imaging specialist who reconstructs wiped camera buffers and chemical residue traces.",
+        "public": "Runs CCTV recovery, print/smudge analysis, and corridor forensics.",
+        "speech_style": "Quiet, rigorous, clearly shaken when the match lands on someone inside the squad.",
+        "greeting": "Dr. Ananya Deshmukh. I isolated the corridor camera buffer before the loop overwrite completed.",
+        "greeting_again": "I ran the second forensic pass. You're not going to like it.",
+        "not_ready_line": "The chemical lift on the vault lever is still running through the scanner. Give me a moment.",
+        "deflections": ["I only sign off on verified lab matches."]
+      },
+      "psych": {"stress": 12, "trust": 80, "composure": 0.9},
+      "knowledge": [
+        {
+          "item": "E_CORRIDOR_FRAME",
+          "level": "free",
+          "spoken": "We salvaged one intact frame from one forty. It shows a figure in a metallic grey leather jacket wearing a tactical earpiece slipping past the vault door — right after Devraj cleared the lobby."
+        },
+        {
+          "item": "E_CLEARANCE_SMUDGE",
+          "level": "free",
+          "available_after_s": 55,
+          "spoken": "The lab matched the micro-imprint inside the vault handle latch. It wasn't a stolen card — it's the encrypted magnetic seal from Inspector Aryan Sen's personal clearance badge."
+        }
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "F_HEIST",
+      "kind": "fact",
+      "text": "The bearer bond ledger and encrypted audit drive vanished from Meridian Reserve Vault at 01:42.",
+      "board_title": "Meridian Vault breached at 01:42",
+      "category": "timeline",
+      "topics": ["vault", "heist", "ledger", "01:42"],
+      "story_time": "01:42",
+      "importance": 1
+    },
+    {
+      "id": "E_LASER_CUT",
+      "kind": "evidence",
+      "text": "The corridor laser grid dropped cleanly at 01:41 with no physical wiring damage.",
+      "board_title": "Laser grid dropped cleanly at 01:41",
+      "category": "means",
+      "topics": ["laser", "grid", "override", "01:41"],
+      "story_time": "01:41",
+      "importance": 1
+    },
+    {
+      "id": "F_RHEA_ACCESS",
+      "kind": "fact",
+      "text": "Rhea Kapoor controls the outer service hatch code after midnight.",
+      "board_title": "Rhea controls outer service hatch",
+      "category": "access",
+      "topics": ["rhea", "hatch", "code", "access"],
+      "importance": 1
+    },
+    {
+      "id": "F_LEDGER_CONTENT",
+      "kind": "fact",
+      "text": "The stolen audit drive contained an offshore-debt file implicating a senior Crime Branch insider.",
+      "board_title": "Audit drive exposed a police insider",
+      "category": "motive",
+      "topics": ["ledger", "audit", "drive", "debt", "insider"],
+      "importance": 2
+    },
+    {
+      "id": "E_HATCH_LOG",
+      "kind": "evidence",
+      "text": "The outer hatch opened at 01:28 and relocked at 01:31 — eleven minutes before the breach.",
+      "board_title": "Hatch relocked 11 min before breach",
+      "category": "timeline",
+      "topics": ["hatch", "log", "rhea", "01:28", "01:31"],
+      "story_time": "01:28",
+      "importance": 2
+    },
+    {
+      "id": "F_RHEA_CALL",
+      "kind": "fact",
+      "text": "Rhea stepped onto the terrace at 01:28 for a private call with her brother, clearing her from the breach.",
+      "board_title": "Rhea was on terrace call at 01:28",
+      "category": "alibi",
+      "topics": ["rhea", "terrace", "call", "alibi"],
+      "story_time": "01:28",
+      "importance": 2
+    },
+    {
+      "id": "F_OFFSHORE_DEBT",
+      "kind": "fact",
+      "text": "The stolen audit flagged an offshore debt under badge zero-nine — Inspector Aryan Sen.",
+      "board_title": "Audit flagged Aryan's offshore debt",
+      "category": "motive",
+      "topics": ["debt", "offshore", "audit", "aryan", "badge"],
+      "importance": 3
+    },
+    {
+      "id": "F_DEVRAJ_HALLWAY",
+      "kind": "fact",
+      "text": "Devraj saw Rhea leave her desk at 01:28 toward the terrace and return before the vault opened.",
+      "board_title": "Devraj saw Rhea leave desk at 01:28",
+      "category": "timeline",
+      "topics": ["rhea", "desk", "terrace", "devraj", "01:28"],
+      "story_time": "01:28",
+      "importance": 2
+    },
+    {
+      "id": "F_UNMARKED_SEDAN",
+      "kind": "fact",
+      "text": "An unmarked matte-grey sedan with a Crime Branch dashboard pass parked at Gate 2 at 01:30.",
+      "board_title": "Crime Branch sedan at Gate 2 (01:30)",
+      "category": "opportunity",
+      "topics": ["sedan", "gate", "car", "pass", "01:30"],
+      "story_time": "01:30",
+      "importance": 2
+    },
+    {
+      "id": "F_CRIME_BRANCH_OVERRIDE",
+      "kind": "fact",
+      "text": "Devraj admits an officer in a metallic leather jacket and shades flashed a Crime Branch badge to clear the lobby at 01:32.",
+      "board_title": "Leather-jacket officer cleared lobby",
+      "category": "opportunity",
+      "topics": ["devraj", "badge", "override", "jacket", "lobby", "01:32"],
+      "story_time": "01:32",
+      "importance": 3
+    },
+    {
+      "id": "F_NIKHIL_CAR",
+      "kind": "fact",
+      "text": "Nikhil drove past Gate 2 at 01:35 and saw someone in a dark leather jacket flashing a police badge at Devraj.",
+      "board_title": "Nikhil saw leather-jacket badge at Gate 2",
+      "category": "timeline",
+      "topics": ["nikhil", "devraj", "gate", "badge", "jacket", "01:35"],
+      "story_time": "01:35",
+      "importance": 2
+    },
+    {
+      "id": "F_REVOKED_KEY",
+      "kind": "fact",
+      "text": "Nikhil's Meridian access token was revoked weeks ago when he was terminated.",
+      "board_title": "Nikhil's token revoked weeks ago",
+      "category": "alibi",
+      "topics": ["nikhil", "token", "revoked", "fired"],
+      "importance": 1
+    },
+    {
+      "id": "E_VPN_CERT",
+      "kind": "evidence",
+      "text": "Nikhil's legacy maintenance cert was cloned through an active Crime Branch VPN tunnel at 01:38.",
+      "board_title": "Cert cloned via Crime Branch VPN",
+      "category": "means",
+      "topics": ["vpn", "cert", "cloned", "nikhil", "network", "01:38"],
+      "story_time": "01:38",
+      "importance": 2
+    },
+    {
+      "id": "F_CLONED_TOKEN",
+      "kind": "fact",
+      "text": "Nikhil's passive monitor traced the spoofed override straight back to Crime Branch Unit 09.",
+      "board_title": "Override traced to Unit 09",
+      "category": "means",
+      "topics": ["monitor", "unit", "override", "nikhil", "network"],
+      "story_time": "01:39",
+      "importance": 3
+    },
+    {
+      "id": "E_OVERRIDE_LOG",
+      "kind": "evidence",
+      "text": "The laser grid dropped at 01:41 via a signed police emergency override command.",
+      "board_title": "Signed police emergency override (01:41)",
+      "category": "means",
+      "topics": ["override", "laser", "police", "log", "01:41"],
+      "story_time": "01:41",
+      "importance": 2
+    },
+    {
+      "id": "E_UNIT09_TRACE",
+      "kind": "evidence",
+      "text": "The kill-switch relay trace proves the override originated from Crime Branch Unit 09 — Inspector Aryan Sen's field terminal.",
+      "board_title": "Unit 09 trace matches Aryan's terminal",
+      "category": "means",
+      "topics": ["unit", "trace", "override", "terminal", "aryan", "nikhil"],
+      "story_time": "01:41",
+      "importance": 3
+    },
+    {
+      "id": "E_CORRIDOR_FRAME",
+      "kind": "evidence",
+      "text": "Recovered CCTV frame at 01:40 shows a metallic leather jacket and tactical earpiece entering the vault corridor.",
+      "board_title": "CCTV frame: leather jacket & earpiece",
+      "category": "identity",
+      "topics": ["cctv", "frame", "jacket", "earpiece", "devraj", "gate", "01:40"],
+      "story_time": "01:40",
+      "importance": 3
+    },
+    {
+      "id": "E_CLEARANCE_SMUDGE",
+      "kind": "evidence",
+      "text": "Forensics matched the magnetic micro-imprint inside the vault handle to Inspector Aryan Sen's personal clearance badge.",
+      "board_title": "Handle imprint matches Aryan's badge",
+      "category": "identity",
+      "topics": ["forensics", "smudge", "badge", "handle", "aryan", "clearance"],
+      "story_time": "01:42",
+      "importance": 3
+    },
+    {
+      "id": "F_TIP_HQ_LOG",
+      "kind": "fact",
+      "text": "Anonymous HQ tip: Unit 09's encrypted terminal checked out of Crime Branch two hours before the vault breach, signed under Aryan Sen.",
+      "board_title": "HQ log: Aryan checked out Unit 09 early",
+      "category": "opportunity",
+      "topics": ["tip", "hq", "unit", "aryan", "log"],
+      "story_time": "23:40",
+      "importance": 3
+    },
+    {
+      "id": "F_ARYAN_GUILT",
+      "kind": "fact",
+      "text": "Inspector Aryan Sen used his own Crime Branch override and clearance badge to breach Meridian Reserve and erase his offshore debt audit, then tried to frame Rhea Kapoor.",
+      "board_title": "What really happened",
+      "category": "means",
+      "topics": ["confession", "truth", "did it"],
+      "importance": 3,
+      "leak_patterns": [
+        "\\bI (?:did it|stole|took the ledger|breached the vault|framed Rhea|erased my debt)\\b",
+        "\\bit was me\\b",
+        "\\bI confess\\b"
+      ]
+    }
+  ],
+  "lies": [
+    {
+      "id": "L_RHEA_DESK",
+      "speaker": "rhea",
+      "text": "Rhea claims she stayed at her desk nonstop from 01:00 to 02:00.",
+      "spoken": "I never left my desk between one and two A M. Check the schedule if you don't believe me.",
+      "topics": ["rhea", "desk", "where", "alibi", "hatch", "01:28"],
+      "covers": ["F_RHEA_CALL", "F_OFFSHORE_DEBT"],
+      "broken_by": ["F_DEVRAJ_HALLWAY", "E_HATCH_LOG"],
+      "break_condition": {},
+      "on_break": {"stress": 18, "trust": 5, "reveals": ["F_RHEA_CALL", "F_OFFSHORE_DEBT"]}
+    },
+    {
+      "id": "L_DEVRAJ_GATE",
+      "speaker": "devraj",
+      "text": "Devraj claims nobody passed Gate 2 between 01:15 and 02:00.",
+      "spoken": "Gate 2 was dead quiet. Nobody walked past me between one fifteen and two o'clock.",
+      "topics": ["gate", "where", "alibi", "devraj", "lobby", "override"],
+      "covers": ["F_CRIME_BRANCH_OVERRIDE"],
+      "broken_by": ["F_NIKHIL_CAR", "E_CORRIDOR_FRAME"],
+      "break_condition": {},
+      "on_break": {"stress": 22, "trust": -4, "reveals": ["F_CRIME_BRANCH_OVERRIDE"]}
+    },
+    {
+      "id": "L_NIKHIL_NET",
+      "speaker": "nikhil",
+      "text": "Nikhil claims he had zero network visibility into Meridian after being fired.",
+      "spoken": "I swear, I have zero connection to Meridian's network. Not even a ping.",
+      "topics": ["network", "vpn", "cert", "nikhil", "alibi", "where"],
+      "covers": ["F_CLONED_TOKEN"],
+      "broken_by": ["E_VPN_CERT", "E_UNIT09_TRACE"],
+      "break_condition": {},
+      "on_break": {"stress": 20, "trust": 0, "reveals": ["F_CLONED_TOKEN"]}
+    }
+  ],
+  "contradictions": [
+    {
+      "id": "C_RHEA_DESK",
+      "claim": "L_RHEA_DESK",
+      "refuted_by": ["F_DEVRAJ_HALLWAY", "E_HATCH_LOG"],
+      "severity": "hard",
+      "explanation": "Rhea says she never left her desk, but Devraj and the hatch log place her away at 01:28."
+    },
+    {
+      "id": "C_DEVRAJ_GATE",
+      "claim": "L_DEVRAJ_GATE",
+      "refuted_by": ["F_NIKHIL_CAR", "E_CORRIDOR_FRAME"],
+      "severity": "hard",
+      "explanation": "Devraj says Gate 2 was empty, but Nikhil and recovered CCTV place a leather-jacket officer entering."
+    },
+    {
+      "id": "C_NIKHIL_NET",
+      "claim": "L_NIKHIL_NET",
+      "refuted_by": ["E_VPN_CERT", "E_UNIT09_TRACE"],
+      "severity": "hard",
+      "explanation": "Nikhil denies any network trace, but his cert was cloned via Crime Branch Unit 09."
+    }
+  ],
+  "vault": null,
+  "variants": [
+    {
+      "id": "A",
+      "culprit": "hero",
+      "required_pillars": 3,
+      "pillars": [
+        {
+          "id": "presence",
+          "label": "Aryan was inside Meridian Vault at 01:40",
+          "any_of": [["F_CRIME_BRANCH_OVERRIDE"], ["E_CORRIDOR_FRAME"]]
+        },
+        {
+          "id": "means",
+          "label": "Crime Branch Unit 09 triggered the override",
+          "any_of": [["E_UNIT09_TRACE"], ["F_CLONED_TOKEN"], ["F_TIP_HQ_LOG"]]
+        },
+        {
+          "id": "identity",
+          "label": "Forensics matched Aryan's badge on the vault handle",
+          "any_of": [["E_CLEARANCE_SMUDGE"]]
+        },
+        {
+          "id": "motive",
+          "label": "The audit drive exposed Aryan's offshore debt",
+          "any_of": [["F_OFFSHORE_DEBT"]]
+        }
+      ],
+      "tip": {
+        "item": "F_TIP_HQ_LOG",
+        "sms_body": "Anonymous HQ Clerk: Check armory sign-out. Unit 09 terminal left Crime Branch at 23:40 — signed under Aryan Sen.",
+        "trigger": {
+          "hero_items_gte": 6,
+          "elapsed_s_gte": 180
+        }
+      },
+      "timeline_truth": [
+        {"time": "23:40", "text": "Inspector Aryan Sen signed out Crime Branch Unit 09 field terminal early."},
+        {"time": "01:28", "text": "Rhea Kapoor stepped out onto the terrace for a personal call, relocking the hatch at 01:31."},
+        {"time": "01:32", "text": "Aryan flashed his Crime Branch badge at Gate 2 and ordered Devraj Nair to halt the lobby sweep."},
+        {"time": "01:38", "text": "Using Unit 09 over the Crime Branch VPN, Aryan cloned Nikhil's revoked cert."},
+        {"time": "01:40", "text": "Corridor CCTV caught Aryan's metallic leather jacket and earpiece slipping inside."},
+        {"time": "01:41", "text": "Aryan triggered the signed emergency laser override and opened the vault."},
+        {"time": "01:42", "text": "He took the bearer bond ledger containing his offshore debt audit and left his badge imprint on the latch."}
+      ],
+      "endings": {
+        "correct_strong": {
+          "speaker": "hero",
+          "mode": "llm_confession",
+          "must_mention": ["F_ARYAN_GUILT"],
+          "fallback": [
+            "Take the cuff off the ledger, Kabir. You earned it.",
+            "Yes. It was me. My offshore debt was buried inside that drive, and I thought one clean run with Unit 09 would make it vanish.",
+            "I pointed you at Rhea because nobody doubts the agent they recommended.",
+            "I'm sorry, Meera. I forgot how closely you listen."
+          ],
+          "wrap_up": {"speaker": "meera", "line": "I trusted you, Aryan. Hand over your badge."}
+        },
+        "correct_weak": {
+          "speaker": "hero",
+          "lines": [
+            "Logs and silhouettes, Kabir? You really want to charge your star investigator on half a file?",
+            "Put it in front of a judge if you dare."
+          ],
+          "wrap_up": {"speaker": "kabir", "line": "I recommended him to the Chief... and we still didn't lock enough down to hold him."}
+        },
+        "wrong": {
+          "wrap_up": {"speaker": "kabir", "line": "Something feels off. We locked up the wrong person — and Aryan just smiled."}
+        },
+        "control_close": "Case file closed. The full truth is on your board."
+      }
+    }
+  ]
+}

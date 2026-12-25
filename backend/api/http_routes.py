@@ -34,9 +34,10 @@ class CreateSessionRequest(BaseModel):
     sms_number: str = Field(default="", max_length=20)
 
 
-class GenerateRequest(BaseModel):
-    theme: str = Field(default="", max_length=200)
-    suspects: int = Field(default=4, ge=3, le=4)
+# casegen disabled: single offline case only
+# class GenerateRequest(BaseModel):
+#     theme: str = Field(default="", max_length=200)
+#     suspects: int = Field(default=4, ge=3, le=4)
 
 
 class CallRequest(BaseModel):
@@ -80,25 +81,27 @@ async def health(request: Request) -> dict[str, Any]:
 @router.get("/cases")
 async def cases(request: Request) -> dict[str, Any]:
     s = request.app.state.settings
-    generated = [{"id": r["id"], "title": r["title"], "tagline": r["tagline"], "source": r["source"], "theme": r["theme"],
-                  "created_at": r["created_at"], "fallback": (r.get("meta") or {}).get("fallback")}
-                 for r in request.app.state.repo.case_files(limit=12)]
-    return {"classic": case_summaries(s.cases_dir), "generated": generated}
+    # casegen disabled: generated cases are no longer listed
+    # generated = [{"id": r["id"], "title": r["title"], "tagline": r["tagline"], "source": r["source"], "theme": r["theme"],
+    #               "created_at": r["created_at"], "fallback": (r.get("meta") or {}).get("fallback")}
+    #              for r in request.app.state.repo.case_files(limit=12)]
+    return {"classic": case_summaries(s.cases_dir), "generated": []}
 
 
-@router.post("/cases/generate")
-async def generate_case(request: Request, body: GenerateRequest) -> dict[str, Any]:
-    _rate_limit(request, "generate", GENERATE_LIMIT_PER_MIN)
-    job = request.app.state.jobs.start(body.theme, body.suspects)
-    return job.view()
-
-
-@router.get("/cases/jobs/{job_id}")
-async def generation_status(request: Request, job_id: str) -> dict[str, Any]:
-    job = request.app.state.jobs.get(job_id)
-    if job is None:
-        raise HTTPException(status_code=404, detail="job not found")
-    return job.view()
+# casegen disabled: single offline story mode
+# @router.post("/cases/generate")
+# async def generate_case(request: Request, body: GenerateRequest) -> dict[str, Any]:
+#     _rate_limit(request, "generate", GENERATE_LIMIT_PER_MIN)
+#     job = request.app.state.jobs.start(body.theme, body.suspects)
+#     return job.view()
+#
+#
+# @router.get("/cases/jobs/{job_id}")
+# async def generation_status(request: Request, job_id: str) -> dict[str, Any]:
+#     job = request.app.state.jobs.get(job_id)
+#     if job is None:
+#         raise HTTPException(status_code=404, detail="job not found")
+#     return job.view()
 
 
 @router.post("/sessions")

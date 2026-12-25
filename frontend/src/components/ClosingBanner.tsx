@@ -1,5 +1,5 @@
 import { Crosshair, Gavel, PauseCircle } from "lucide-react";
-import type { GuessView, Phase, SuspectView } from "../types";
+import type { GuessView, OfficerView, Phase, SuspectView } from "../types";
 import { cx } from "../lib/format";
 
 interface ClosingBannerProps {
@@ -10,6 +10,7 @@ interface ClosingBannerProps {
   paused: boolean;
   guess: GuessView | null;
   suspects: SuspectView[];
+  officers: OfficerView[];
   onProceed: () => void;
   onGuess: (suspectId: string) => void;
 }
@@ -22,7 +23,7 @@ const REASONS: Record<string, string> = {
 };
 
 /** The last call: lock in your suspect before Aryan walks into the interview room. */
-export function ClosingBanner({ phase, address, reason, secondsLeft, paused, guess, suspects, onProceed, onGuess }: ClosingBannerProps) {
+export function ClosingBanner({ phase, address, reason, secondsLeft, paused, guess, suspects, officers, onProceed, onGuess }: ClosingBannerProps) {
   if (phase === "arrest") {
     return (
       <div className="closing closing-arrest" role="status">
@@ -45,7 +46,7 @@ export function ClosingBanner({ phase, address, reason, secondsLeft, paused, gue
         <p className="closing-title">Last call, {address}</p>
         <p className="small">{REASONS[reason ?? ""] ?? "The squad is wrapping up."} Lock in your call before the arrest.</p>
         <div className="closing-picks">
-          {suspects.map((s) => (
+          {[...suspects, ...officers].map((s) => (
             <button
               key={s.id}
               type="button"

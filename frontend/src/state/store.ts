@@ -236,6 +236,7 @@ export function applyEvent(state: BoardState, event: UiEvent, at: number): Board
         ...s,
         guess: event.guess,
         suspects: s.suspects.map((c) => ({ ...c, guessed: event.guess?.suspect_id === c.id })),
+        officers: s.officers.map((o) => ({ ...o, guessed: event.guess?.suspect_id === o.id })),
       }));
 
     case "focus.changed":

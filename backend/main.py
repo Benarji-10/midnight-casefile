@@ -13,7 +13,8 @@ from fastapi.staticfiles import StaticFiles
 
 from api import http_routes, twiml_routes, ws_routes
 from case_engine.case_loader import list_case_ids, load_case
-from case_engine.casegen.generator import CaseGenerator, CaseJobs
+# casegen disabled: project now runs with a single offline case
+# from case_engine.casegen.generator import CaseGenerator, CaseJobs
 from case_engine.clock import Clock
 from case_engine.llm.gateway import LLMGateway
 from case_engine.session_runtime import Registry
@@ -46,9 +47,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.state.clock = clock
         app.state.gateway = gateway
         app.state.registry = Registry(repo, settings, gateway, clock)
-        app.state.jobs = CaseJobs(CaseGenerator(settings, gateway, repo))
+        # casegen disabled:
+        # app.state.jobs = CaseJobs(CaseGenerator(settings, gateway, repo))
         yield
-        await app.state.jobs.shutdown()
+        # await app.state.jobs.shutdown()
         await app.state.registry.shutdown()
         db.close()
 

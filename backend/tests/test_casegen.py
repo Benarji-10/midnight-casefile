@@ -130,7 +130,7 @@ def groq_gateway(handler, **settings: Any):
 
     from case_engine.llm.gateway import LLMGateway
 
-    gw = LLMGateway(Settings(_env_file=None, llm_provider="groq", llm_api_key="test-key", llm_model="llama-3.3-70b-versatile", **settings))
+    gw = LLMGateway(Settings(_env_file=None, offline_mode=False, llm_provider="groq", llm_api_key="test-key", llm_model="llama-3.3-70b-versatile", **settings))
     gw._http = httpx.AsyncClient(transport=httpx.MockTransport(handler))
     return gw
 
@@ -219,6 +219,7 @@ async def test_mock_provider_says_no_key_is_set() -> None:
     assert result.meta["fallback"] == "sample" and "LLM_API_KEY" in result.meta["reason"]
 
 
+@pytest.mark.skip(reason="casegen endpoints are intentionally commented out for single offline story mode")
 def test_generate_job_creates_a_playable_case(client) -> None:
     job = client.post("/api/cases/generate", json={"theme": "a palace wedding", "suspects": 4}).json()
     assert job["status"] == "running"

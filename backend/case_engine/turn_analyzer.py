@@ -128,10 +128,10 @@ class ChiefAnalyzer:
             return ChiefIntent(intent="pause", confidence=1.0)
         if n <= 5 and RESUME_RE.search(norm):
             return ChiefIntent(intent="resume", confidence=1.0)
-        suspects = self.npcs_in(norm, ("suspect",))
+        guessable = self.npcs_in(norm, ("suspect", "lead", "partner"))
         guessing = GUESS_RE.search(norm) or GUILT_RE.search(norm) or (n <= 5 and SHORT_GUESS_RE.search(norm))
-        if suspects and len(set(suspects)) == 1 and guessing and not TASK_RE.search(norm):
-            return ChiefIntent(intent="guess", suspect=suspects[0], officer=voc, confidence=1.0)
+        if guessable and len(set(guessable)) == 1 and guessing and not TASK_RE.search(norm):
+            return ChiefIntent(intent="guess", suspect=guessable[0], officer=voc if voc != guessable[0] else None, confidence=1.0)
         if WRAP_RE.search(norm):
             return ChiefIntent(intent="wrap_up", officer="hero", confidence=1.0)
         officers = self.officers_in(norm)
@@ -189,7 +189,7 @@ class ChiefAnalyzer:
     def normalize(self, raw: ChiefIntent, utterance: str, refs: list[str]) -> ChiefIntent:
         officer = self._resolve(raw.officer, ("lead", "partner")) or "hero"
         target = self._resolve(raw.target, ("suspect", "precinct"))
-        suspect = self._resolve(raw.suspect, ("suspect",))
+        suspect = self._resolve(raw.suspect, ("suspect", "lead", "partner"))
         topics = [t for t in raw.topics if t in self.case.topic_vocabulary] or phrases_in(utterance, self.case.topic_vocabulary)
         intent = raw.intent
         if intent == "guess" and not suspect:

@@ -129,8 +129,16 @@ export function useSession(sid: string, token: string, initial: Snapshot | null 
         if (disposed) return;
         setLink("closed");
         if (ev.code === 1008) {
-          // Policy close: unknown session or bad token. Confirm over REST, which sets `fatal` if permanent.
+          // Policy close: unknown session or bad token. Confirm over REST; stop reconnecting if permanent.
           void refresh();
+          return;
+        }
+        // Browsers report a pre-accept HTTP 403 rejection as code 1006 without ever opening: verify over REST first.
+        if (!everOpened) {
+          void refresh().then(() => {
+            if (!disposed && !fatalRef.current) reconnectTimer = window.setTimeout(connect, RECONNECT_MS);
+          });
+          return;
         }
         reconnectTimer = window.setTimeout(connect, RECONNECT_MS);
       };

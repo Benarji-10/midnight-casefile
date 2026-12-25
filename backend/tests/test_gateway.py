@@ -43,7 +43,7 @@ GOOD = '{"utterance": "Where were you at two?", "tactic": "neutral", "topics": [
 
 
 def gemini(**overrides: Any) -> LLMGateway:
-    settings = Settings(_env_file=None, llm_provider="gemini", llm_api_key="test-key", **overrides)
+    settings = Settings(_env_file=None, offline_mode=False, llm_provider="gemini", llm_api_key="test-key", **overrides)
     return LLMGateway(settings)
 
 
@@ -78,7 +78,7 @@ def test_thinking_levels_and_model_defaults() -> None:
     assert helium.model_for("router") == "gemini-helium" and helium.thinking_for("router", "gemini-helium") == "minimal"
     split = gemini(llm_model_casegen="gemini-4-neon")
     assert split.model_for("casegen") == "gemini-4-neon" and split.model_for("dialogue") == "gemini-4-hydrogen"
-    groq = LLMGateway(Settings(_env_file=None, llm_provider="groq", llm_api_key="k"))
+    groq = LLMGateway(Settings(_env_file=None, offline_mode=False, llm_provider="groq", llm_api_key="k"))
     assert groq.model_for("router") == "llama-3.1-8b-instant" and groq.thinking_for("dialogue", "x") == ""
     assert LLMGateway(Settings(_env_file=None, llm_provider="gemini", llm_api_key="")).provider == "mock"
 

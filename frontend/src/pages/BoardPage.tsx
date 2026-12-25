@@ -10,6 +10,7 @@ import { useVoice } from "../voice_sdk/useVoice";
 import { indexCast, firstNameOf } from "../lib/format";
 import { TopBar } from "../components/TopBar";
 import { BriefingView } from "../components/BriefingView";
+import { IntroVideo } from "../components/IntroVideo";
 import { OfficerCard } from "../components/OfficerCard";
 import { SuspectCard } from "../components/SuspectCard";
 import { StagePanel } from "../components/StagePanel";
@@ -50,6 +51,7 @@ export function BoardPage({ sid, token, initial, health, onLeave, onNewCase }: B
   const [helpOpen, setHelpOpen] = useState(false);
   const [guessFor, setGuessFor] = useState<string | null>(null);
   const [review, setReview] = useState(false);
+  const [introDone, setIntroDone] = useState(false);
 
   const cast = useMemo(() => indexCast(snap?.cast ?? []), [snap?.cast]);
   const clues = useMemo(() => Object.fromEntries((snap?.clues ?? []).map((c) => [c.id, c])), [snap?.clues]);
@@ -181,7 +183,9 @@ export function BoardPage({ sid, token, initial, health, onLeave, onNewCase }: B
   const canOrder = phase === "investigation";
   const canAsk = phase === "investigation" || phase === "closing";
   const canGuess = phase === "investigation" || phase === "closing";
-  const guessTarget = guessFor ? snap.suspects.find((s) => s.id === guessFor) : undefined;
+  const guessTarget = guessFor
+    ? snap.suspects.find((s) => s.id === guessFor) ?? snap.officers.find((o) => o.id === guessFor)
+    : undefined;
   const freeOfficer = (): OfficerId =>
     snap.officers.find((o) => o.id !== "hero" && o.status === "idle")?.id ??
     snap.officers.find((o) => o.status === "idle")?.id ??
@@ -192,7 +196,18 @@ export function BoardPage({ sid, token, initial, health, onLeave, onNewCase }: B
     <div className="app">
       <TopBar snap={snap} elapsed={elapsedSeconds(state, now)} link={link} voice={voice} onHelp={() => setHelpOpen(true)} onLeave={onLeave} />
 
-      {phase === "briefing" ? (
+      {phase === "briefing" && !introDone ? (
+        <IntroVideo
+          chiefName={snap.session.chief_name}
+          address={snap.session.address}
+          caseTitle={snap.session.case_title}
+          onComplete={() => {
+            setIntroDone(true);
+            // If Twilio live browser calling isn't configured, jump straight into browser voices so callers hear NPCs right away.
+            if (!health?.live_ready) voice.connectSim();
+          }}
+        />
+      ) : phase === "briefing" ? (
         <BriefingView
           snap={snap}
           cast={cast}
@@ -230,10 +245,12 @@ export function BoardPage({ sid, token, initial, health, onLeave, onNewCase }: B
                 watching={thread === o.id}
                 canOrder={canOrder}
                 canAsk={canAsk}
+                canGuess={canGuess}
                 onWatch={() => watchThread(o.id)}
                 onListen={() => listen(o.id)}
                 onOrder={() => setOrder({ mode: "order", officer: o.id })}
                 onAsk={() => setOrder({ mode: "ask", officer: o.id })}
+                onGuess={() => guess(o.id)}
               />
             ))}
           </aside>
@@ -269,6 +286,7 @@ export function BoardPage({ sid, token, initial, health, onLeave, onNewCase }: B
               paused={snap.session.paused}
               guess={snap.guess}
               suspects={snap.suspects}
+              officers={snap.officers}
               onProceed={() => void command({ type: "proceed" })}
               onGuess={(id) => void command({ type: "guess", suspect_id: id })}
             />

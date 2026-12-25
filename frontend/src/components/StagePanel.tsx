@@ -1,14 +1,25 @@
 import { useEffect, useState, type CSSProperties } from "react";
-import { ChevronDown, ChevronRight, Headphones, Radio } from "lucide-react";
+import { ChevronDown, ChevronRight, Headphones, MessageSquareText, Radio } from "lucide-react";
 import type { ClueView, OfficerId } from "../types";
 import type { LiveLine, LiveScene } from "../state/store";
 import { useStickToBottom } from "../state/useStickToBottom";
 import { clockTime, colorOf, cx, firstNameOf, humanize, nameOf, SCENE_LABELS, type CastIndex } from "../lib/format";
 import { Avatar } from "./Avatar";
+import { CharacterVisual } from "./CharacterVisual";
 import { LineText } from "./LineText";
 
 const OFFICERS = new Set(["hero", "meera", "kabir"]);
 const VISIBLE_SCENES = 8;
+
+const SCENE_BACKDROPS: Record<string, string> = {
+  interrogation: "/assets/intro_liaison.jpg",
+  consult: "/assets/intro_vault.jpg",
+  radio: "/assets/intro_elevation.jpg",
+  plan: "/assets/intro_elevation.jpg",
+  report: "/assets/intro_smoke.jpg",
+  arrest: "/assets/poster.jpg",
+  vault: "/assets/intro_vault.jpg",
+};
 
 const KIND_BADGES: Record<string, string> = {
   whisper: "radio to Aryan",
@@ -74,6 +85,131 @@ export function ThinkingRow({ speaker, cast }: { speaker: string; cast: CastInde
   );
 }
 
+/**
+ * Animated dual-character (or squad) conversation image card with movie-style subtitles.
+ * Both participants in a conversation appear together inside the animated scene frame;
+ * the active speaker illuminates and pulses while subtitles type in sync with voice.
+ */
+function AnimatedSceneFrame({
+  scene,
+  cast,
+  clues,
+  thinking,
+  voiceOn,
+}: {
+  scene: LiveScene;
+  cast: CastIndex;
+  clues: Record<string, ClueView>;
+  thinking: string | null;
+  voiceOn: boolean;
+}) {
+  const live = scene.status === "active";
+  const latest = scene.lines.length ? scene.lines[scene.lines.length - 1] : null;
+  const activeSpeaker = latest?.speaker_id ?? null;
+  const backdrop = SCENE_BACKDROPS[scene.kind] ?? "/assets/intro_liaison.jpg";
+
+  // Show both conversants (up to 4 for the arrest confrontation).
+  const shownParticipants = scene.participants.filter((p) => p !== "control" && p !== "chief").slice(0, 4);
+  if (shownParticipants.length === 0 && activeSpeaker) shownParticipants.push(activeSpeaker);
+
+  const refs = latest ? latest.refs.filter((r) => clues[r]) : [];
+  const badge = latest ? KIND_BADGES[latest.kind] : undefined;
+  const speakerColor = latest ? colorOf(cast, latest.speaker_id) : "var(--gold)";
+
+  return (
+    <div className={cx("conv-stage", live && "conv-stage-live", `conv-kind-${scene.kind}`, shownParticipants.length >= 3 && "conv-multi")}>
+      <img src={backdrop} alt="" className="conv-backdrop" aria-hidden="true" draggable={false} />
+      <div className="conv-vignette" />
+      <div className="conv-scanline" />
+
+      <div className="conv-top-bar">
+        <span className="conv-kind-pill">{SCENE_LABELS[scene.kind] ?? scene.kind}</span>
+        <span className="conv-title-text">{scene.title || scene.participant_names.join(" & ")}</span>
+        {live ? (
+          <span className="live-pill">live</span>
+        ) : (
+          <span className="scene-time">{clockTime(scene.ended_at ?? scene.started_at)}</span>
+        )}
+      </div>
+
+      {/* Both characters visibly present inside the animated scene */}
+      <div className="conv-actors" style={{ "--actors": Math.max(1, shownParticipants.length) } as CSSProperties}>
+        {shownParticipants.map((pid, idx) => {
+          const isSpeaking = activeSpeaker === pid && (!latest || !latest.done || !live);
+          const isLatest = activeSpeaker === pid;
+          const isThinking = live && thinking === pid;
+          const pColor = colorOf(cast, pid);
+          const pName = nameOf(cast, pid);
+          return (
+            <div
+              key={pid}
+              className={cx(
+                "conv-actor",
+                idx === 0 ? "conv-actor-left" : "conv-actor-right",
+                isLatest && "conv-actor-active",
+                isSpeaking && live && !latest?.done && "conv-actor-talking",
+                activeSpeaker && !isLatest && "conv-actor-listen"
+              )}
+              style={{ "--ac": pColor } as CSSProperties}
+            >
+              <CharacterVisual id={pid} name={pName} color={pColor} speaking={isSpeaking && live && !latest?.done} />
+              <div className="conv-actor-label">
+                <span className="conv-actor-dot" />
+                <span>{firstNameOf(cast, pid)}</span>
+                {isThinking && <span className="conv-actor-think">…</span>}
+                {isLatest && live && !latest?.done && (
+                  <span className="conv-eq" aria-hidden="true">
+                    <i />
+                    <i />
+                    <i />
+                  </span>
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Cinematic movie-style subtitle bar */}
+      <div className="conv-subtitle-box" style={{ "--sc": speakerColor } as CSSProperties}>
+        {latest ? (
+          <>
+            <div className="conv-sub-meta">
+              <span className="conv-sub-speaker" style={{ color: speakerColor }}>
+                {latest.kind === "narration" ? "Control" : firstNameOf(cast, latest.speaker_id, latest.speaker_name)}
+              </span>
+              {badge && <span className="tag">{badge}</span>}
+              {latest.tactic && latest.tactic !== "neutral" && OFFICERS.has(latest.speaker_id) && (
+                <span className="tag tag-tactic">{humanize(latest.tactic)}</span>
+              )}
+              {latest.emotion && !OFFICERS.has(latest.speaker_id) && (
+                <span className="tag tag-emotion">{latest.emotion}</span>
+              )}
+              {!latest.done && latest.audible && voiceOn && <Headphones size={12} className="line-audible" />}
+            </div>
+            <p className="conv-sub-text">
+              <LineText line={latest} />
+            </p>
+            {latest.done && refs.length > 0 && (
+              <div className="conv-sub-refs">
+                {refs.map((r) => (
+                  <span key={r} className={cx("ref-chip", clues[r].kind === "claim" && "ref-claim")} title={clues[r].text}>
+                    {clues[r].kind === "claim" ? "statement" : "clue"}: {clues[r].title}
+                  </span>
+                ))}
+              </div>
+            )}
+          </>
+        ) : live && thinking ? (
+          <p className="conv-sub-text muted">{firstNameOf(cast, thinking)} is preparing to speak…</p>
+        ) : (
+          <p className="conv-sub-text muted">Scene opening…</p>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function SceneCard({
   scene,
   cast,
@@ -90,39 +226,33 @@ function SceneCard({
   voiceOn: boolean;
 }) {
   const live = scene.status === "active";
-  const [open, setOpen] = useState(openByDefault);
+  const [showLog, setShowLog] = useState(false);
   useEffect(() => {
-    if (openByDefault) setOpen(true);
-  }, [openByDefault]);
+    if (!openByDefault && !live) setShowLog(false);
+  }, [openByDefault, live]);
   const others = scene.participants.filter((p) => !OFFICERS.has(p) && p !== "control");
   const accent = colorOf(cast, others[0] ?? scene.thread_id);
+
   return (
-    <article className={cx("scene", live && "scene-live", `scene-${scene.kind}`)} style={{ "--c": accent } as CSSProperties}>
-      <button type="button" className="scene-head" onClick={() => setOpen((v) => !v)} aria-expanded={open}>
-        {open ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
-        <span className="scene-kind">{SCENE_LABELS[scene.kind] ?? scene.kind}</span>
-        <span className="scene-title">{scene.title || scene.participant_names.join(", ")}</span>
-        <span className="scene-cast">
-          {scene.participants
-            .filter((p) => p !== "control")
-            .map((p) => (
-              <Avatar key={p} name={nameOf(cast, p)} color={colorOf(cast, p)} size={20} />
-            ))}
-        </span>
-        {live ? <span className="live-pill">live</span> : <span className="scene-time">{clockTime(scene.ended_at ?? scene.started_at)}</span>}
-      </button>
-      {open ? (
+    <article className={cx("scene scene-animated", live && "scene-live", `scene-${scene.kind}`)} style={{ "--c": accent } as CSSProperties}>
+      <AnimatedSceneFrame scene={scene} cast={cast} clues={clues} thinking={thinking} voiceOn={voiceOn} />
+
+      <div className="scene-foot-bar">
+        <button type="button" className="scene-log-toggle" onClick={() => setShowLog((v) => !v)} aria-expanded={showLog}>
+          {showLog ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
+          <MessageSquareText size={13} />
+          <span>{showLog ? "Hide transcript" : `Full transcript (${scene.lines.length} lines)`}</span>
+        </button>
+        {!live && scene.summary && <span className="scene-foot-summary">Turned up: {scene.summary}</span>}
+      </div>
+
+      {showLog && (
         <div className="scene-lines">
           {scene.lines.map((l) => (
             <LineRow key={l.id} line={l} cast={cast} clues={clues} voiceOn={voiceOn} />
           ))}
           {live && thinking && <ThinkingRow speaker={thinking} cast={cast} />}
-          {!live && scene.summary && <p className="scene-summary">Turned up: {scene.summary}</p>}
         </div>
-      ) : (
-        <p className="scene-summary scene-summary-closed">
-          {scene.summary ? `Turned up: ${scene.summary}` : `${scene.lines.length} lines`}
-        </p>
       )}
     </article>
   );

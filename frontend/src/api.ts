@@ -5,7 +5,7 @@ import type {
   CreateSessionRequest,
   CreateSessionResponse,
   DirectorsCut,
-  GenerationJob,
+  // GenerationJob, // casegen disabled
   Health,
   Snapshot,
   TwilioToken,
@@ -70,9 +70,10 @@ const sessionPath = (sid: string, rest: string) => `/api/sessions/${encodeURICom
 export const api = {
   health: () => request<Health>("/api/health"),
   cases: () => request<CaseLibrary>("/api/cases"),
-  generateCase: (theme: string, suspects: 3 | 4) =>
-    request<GenerationJob>("/api/cases/generate", { method: "POST", body: { theme, suspects } }),
-  job: (jobId: string) => request<GenerationJob>(`/api/cases/jobs/${encodeURIComponent(jobId)}`),
+  // casegen disabled: single offline story mode
+  // generateCase: (theme: string, suspects: 3 | 4) =>
+  //   request<GenerationJob>("/api/cases/generate", { method: "POST", body: { theme, suspects } }),
+  // job: (jobId: string) => request<GenerationJob>(`/api/cases/jobs/${encodeURIComponent(jobId)}`),
   createSession: (body: CreateSessionRequest) => request<CreateSessionResponse>("/api/sessions", { method: "POST", body }),
   snapshot: (sid: string, token: string) => request<Snapshot>(sessionPath(sid, "/snapshot"), { token }),
   command: (sid: string, token: string, command: UiCommand) =>

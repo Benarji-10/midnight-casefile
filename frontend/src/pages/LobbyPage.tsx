@@ -1,7 +1,10 @@
-import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { BookOpen, FolderOpen, Loader2, PlayCircle, Sparkles, Wand2 } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { Loader2, Play, PlayCircle, ShieldAlert } from "lucide-react";
 import { api, errorMessage } from "../api";
-import type { CaseLibrary, CreateSessionResponse, GenerationJob, Health } from "../types";
+import type { CaseLibrary, CreateSessionResponse, Health } from "../types";
+// casegen disabled:
+// import type { GenerationJob } from "../types";
+// import type { FormEvent } from "react";
 import type { SavedSession } from "../state/savedSession";
 import { clockTime, cx } from "../lib/format";
 
@@ -14,20 +17,24 @@ interface LobbyPageProps {
 }
 
 const ADDRESSES = ["Chief", "Sir", "Ma'am"];
-const THEME_IDEAS = [
-  "a poisoning at a Darjeeling tea estate",
-  "a missing painting during a Kolkata Durga Puja",
-  "a sabotaged rocket test in Sriharikota",
-  "a stolen cricket trophy in a Mumbai club",
+
+const SQUAD_PREVIEW = [
+  { id: "hero", name: "Aryan Sen", role: "Lead · Undercover", img: "/assets/aryan.jpg", color: "#f5b041" },
+  { id: "meera", name: "Meera Iyer", role: "Inspector · Partner", img: "/assets/meera.jpg", color: "#ec7fa9" },
+  { id: "kabir", name: "Kabir Malhotra", role: "Sub-Inspector · Cyber", img: "/assets/kabir.jpg", color: "#4cc9f0" },
 ];
 
 function modelLine(health: Health | null): string {
   if (!health) return "";
-  const llm = health.llm;
-  if (llm.provider === "mock") return "Offline storyteller: no LLM key set, so lines are scripted.";
-  const model = llm.models.dialogue ?? "";
-  const thinking = llm.thinking.dialogue;
-  return `${llm.provider} · ${model}${thinking ? ` · ${thinking} thinking` : ""}`;
+  const voiceTag = health.live_ready
+    ? "Twilio Live Phone Call Ready"
+    : health.twilio_configured
+    ? "Twilio SMS/Dial-In Ready"
+    : "Browser Voice Call Mode";
+  if (health.llm.provider === "mock") return `${voiceTag} · AI Backend: Mock fallback (set LLM_API_KEY for live persona AI)`;
+  const model = health.llm.models.dialogue ?? "";
+  const thinking = health.llm.thinking.dialogue;
+  return `${voiceTag} · Live AI: ${health.llm.provider} · ${model}${thinking ? ` · ${thinking} thinking` : ""}`;
 }
 
 export function LobbyPage({ health, healthError, saved, onOpen, onResume }: LobbyPageProps) {
@@ -35,12 +42,15 @@ export function LobbyPage({ health, healthError, saved, onOpen, onResume }: Lobb
   const [address, setAddress] = useState("Chief");
   const [customAddress, setCustomAddress] = useState("");
   const [sms, setSms] = useState("");
-  const [theme, setTheme] = useState("");
-  const [suspects, setSuspects] = useState<3 | 4>(4);
   const [library, setLibrary] = useState<CaseLibrary | null>(null);
-  const [job, setJob] = useState<GenerationJob | null>(null);
+  const [selectedCase, setSelectedCase] = useState<string | null>(null);
   const [opening, setOpening] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  // casegen disabled: single offline story mode
+  // const [theme, setTheme] = useState("");
+  // const [suspects, setSuspects] = useState<3 | 4>(4);
+  // const [job, setJob] = useState<GenerationJob | null>(null);
 
   const loadLibrary = useCallback(() => {
     api
@@ -50,23 +60,6 @@ export function LobbyPage({ health, healthError, saved, onOpen, onResume }: Lobb
   }, []);
 
   useEffect(() => loadLibrary(), [loadLibrary]);
-
-  useEffect(() => {
-    if (!job || job.status !== "running") return;
-    const id = window.setInterval(() => {
-      api
-        .job(job.job_id)
-        .then((next) => {
-          setJob(next);
-          if (next.status === "done") loadLibrary();
-        })
-        .catch((err) => {
-          setJob(null);
-          setError(errorMessage(err));
-        });
-    }, 1200);
-    return () => window.clearInterval(id);
-  }, [job, loadLibrary]);
 
   const open = async (caseId: string) => {
     setOpening(caseId);
@@ -85,17 +78,19 @@ export function LobbyPage({ health, healthError, saved, onOpen, onResume }: Lobb
     }
   };
 
-  const generate = async (e: FormEvent) => {
-    e.preventDefault();
-    setError(null);
-    try {
-      setJob(await api.generateCase(theme.trim(), suspects));
-    } catch (err) {
-      setError(errorMessage(err));
-    }
-  };
+  // casegen disabled:
+  // const generate = async (e: FormEvent) => {
+  //   e.preventDefault();
+  //   setError(null);
+  //   try {
+  //     setJob(await api.generateCase(theme.trim(), suspects));
+  //   } catch (err) {
+  //     setError(errorMessage(err));
+  //   }
+  // };
 
-  const writing = job?.status === "running";
+  const primaryCase = library?.classic[0] ?? null;
+  const revealed = !!primaryCase && selectedCase === primaryCase.id;
 
   return (
     <div className="lobby">
@@ -104,11 +99,10 @@ export function LobbyPage({ health, healthError, saved, onOpen, onResume }: Lobb
           <span className="brand-mark" aria-hidden="true" />
           <span className="brand-name">Midnight Casefile</span>
         </div>
-        <h1>Your squad works the case. You call the culprit.</h1>
+        <h1>Voice-First NPC Thriller. Trust no badge.</h1>
         <p className="lobby-sub">
-          You're the commanding officer. Inspector Aryan Sen, Inspector Meera Iyer and Sub-Inspector Kabir Malhotra investigate on
-          their own: questioning suspects, calling experts, radioing each other. Listen in, give orders, and name the culprit before
-          they make the arrest.
+          Pair live phone calls with reactive AI personas. Call in, interrogate Aryan Sen, Meera Iyer and Kabir Malhotra by voice
+          or keypad, watch every dual-character conversation live, and uncover who really crossed the line.
         </p>
         {health && <p className={cx("model-line", health.llm.provider === "mock" && "model-mock")}>{modelLine(health)}</p>}
         {healthError && <p className="error">{healthError}</p>}
@@ -128,7 +122,7 @@ export function LobbyPage({ health, healthError, saved, onOpen, onResume }: Lobb
       )}
 
       <section className="panel lobby-you">
-        <h2 className="panel-title">You</h2>
+        <h2 className="panel-title">Your Command Profile</h2>
         <div className="row wrap">
           <label className="field">
             <span>Your name and rank</span>
@@ -153,106 +147,88 @@ export function LobbyPage({ health, healthError, saved, onOpen, onResume }: Lobb
           )}
           {health?.twilio_configured && (
             <label className="field">
-              <span>Your mobile (the anonymous tip arrives by SMS)</span>
+              <span>Your mobile (optional SMS tip)</span>
               <input value={sms} onChange={(e) => setSms(e.target.value)} maxLength={20} inputMode="tel" placeholder="+91…" />
             </label>
           )}
         </div>
       </section>
 
-      <div className="lobby-cases">
-        <form className="panel lobby-generate" onSubmit={generate}>
-          <h2 className="panel-title">
-            <Wand2 size={18} /> Write me a new case
-          </h2>
-          <p className="small muted">The storyteller invents a crime, the suspects, their lies and the evidence, then checks the case can be solved.</p>
-          <label className="field">
-            <span>Theme (optional)</span>
-            <input value={theme} onChange={(e) => setTheme(e.target.value)} maxLength={200} placeholder={THEME_IDEAS[0]} disabled={writing} />
-          </label>
-          <div className="theme-ideas">
-            {THEME_IDEAS.map((t) => (
-              <button key={t} type="button" className="chip chip-button" onClick={() => setTheme(t)} disabled={writing}>
-                {t}
-              </button>
-            ))}
-          </div>
-          <div className="row">
-            <div className="segmented" role="group" aria-label="Number of suspects">
-              {[3, 4].map((n) => (
-                <button key={n} type="button" className={cx("seg", suspects === n && "seg-on")} onClick={() => setSuspects(n as 3 | 4)} disabled={writing}>
-                  {n} suspects
-                </button>
-              ))}
+      {/* Single offline story card: click card to reveal Start button */}
+      <section className="story-stage" aria-label="Case file">
+        {!primaryCase && !error && <p className="muted small center">Loading case file…</p>}
+        {primaryCase && (
+          <article
+            className={cx("story-card", revealed && "story-card-selected")}
+            role="button"
+            tabIndex={0}
+            aria-expanded={revealed}
+            onClick={() => setSelectedCase(primaryCase.id)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                setSelectedCase(primaryCase.id);
+              }
+            }}
+          >
+            <div className="story-poster">
+              <img src="/assets/poster.jpg" alt={primaryCase.title} className="story-poster-img" />
+              <div className="story-poster-vignette" />
+              <div className="story-poster-glint" />
+              <div className="story-badge">
+                <ShieldAlert size={14} /> Offline Case File · Click card to unlock briefing
+              </div>
+              <div className="story-poster-copy">
+                <p className="story-kicker">Meridian Reserve · 01:42 AM · 3 Officers · 5 Case Characters</p>
+                <h2 className="story-title">{primaryCase.title}</h2>
+                <p className="story-tagline">{primaryCase.tagline}</p>
+              </div>
             </div>
-            <button type="submit" className="btn btn-accent" disabled={writing}>
-              {writing ? <Loader2 size={16} className="spin" /> : <Sparkles size={16} />} {writing ? "Writing…" : "Write the case"}
-            </button>
-          </div>
-          {job && (
-            <div className={cx("job", `job-${job.status}`)} role="status">
-              {job.status === "running" && (
-                <p>
-                  <Loader2 size={14} className="spin" /> {job.stage}
-                </p>
-              )}
-              {job.status === "failed" && <p className="error">The storyteller failed: {job.error}</p>}
-              {job.status === "done" && job.case_id && (
-                <div className="job-done">
-                  <div>
-                    <p className="job-title">{job.title}</p>
-                    <p className="small muted">{job.tagline}</p>
-                    {job.fallback === "sample" && (
-                      <p className="small warn">
-                        The LLM couldn't write this one, so it's a ready-made case from the shelf.
-                        {job.reason && <span className="muted"> Reason: {job.reason}</span>}
-                      </p>
-                    )}
-                  </div>
-                  <button type="button" className="btn btn-accent" onClick={() => open(job.case_id as string)} disabled={!!opening}>
-                    <FolderOpen size={16} /> Open the case file
-                  </button>
-                </div>
-              )}
-            </div>
-          )}
-        </form>
 
-        <section className="panel lobby-library">
-          <h2 className="panel-title">
-            <BookOpen size={18} /> Case files
-          </h2>
-          {!library && !error && <p className="muted small">Loading…</p>}
-          {library?.classic.map((c) => (
-            <div key={c.id} className="case-row">
-              <div>
-                <p className="case-title">{c.title}</p>
-                <p className="small muted">{c.tagline}</p>
-                <p className="small">Classic · {c.suspects} suspects</p>
+            <div className="story-body">
+              <div className="squad-mini-grid">
+                {SQUAD_PREVIEW.map((m) => (
+                  <div key={m.id} className="squad-mini-card" style={{ "--c": m.color } as React.CSSProperties}>
+                    <img src={m.img} alt={m.name} className="squad-mini-img" />
+                    <div className="squad-mini-overlay" />
+                    <div className="squad-mini-info">
+                      <span className="squad-mini-name">{m.name}</span>
+                      <span className="squad-mini-role">{m.role}</span>
+                    </div>
+                  </div>
+                ))}
               </div>
-              <button type="button" className="btn" onClick={() => open(c.id)} disabled={!!opening}>
-                {opening === c.id ? <Loader2 size={16} className="spin" /> : <FolderOpen size={16} />} Open
-              </button>
-            </div>
-          ))}
-          {library && library.generated.length > 0 && <h3 className="small muted">Written for you</h3>}
-          {library?.generated.map((c) => (
-            <div key={c.id} className="case-row">
-              <div>
-                <p className="case-title">{c.title}</p>
-                <p className="small muted">{c.tagline}</p>
-                <p className="small">
-                  {c.theme ? `“${c.theme}”` : "Any theme"} · {clockTime(c.created_at)}
-                  {c.fallback === "sample" ? " · ready-made" : ""}
-                </p>
+
+              <div className="story-cta">
+                {!revealed ? (
+                  <p className="small muted center">Tap this story card to reveal the briefing launch control.</p>
+                ) : (
+                  <button
+                    type="button"
+                    className="btn btn-accent btn-big story-start-btn"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      void open(primaryCase.id);
+                    }}
+                    disabled={!!opening}
+                  >
+                    {opening === primaryCase.id ? <Loader2 size={18} className="spin" /> : <Play size={18} />}
+                    {opening === primaryCase.id ? "Opening dossier…" : "Start Briefing"}
+                  </button>
+                )}
               </div>
-              <button type="button" className="btn" onClick={() => open(c.id)} disabled={!!opening}>
-                {opening === c.id ? <Loader2 size={16} className="spin" /> : <FolderOpen size={16} />} Open
-              </button>
             </div>
-          ))}
-        </section>
-      </div>
+          </article>
+        )}
+      </section>
+
+      {/*
+        casegen disabled:
+        <form className="panel lobby-generate" onSubmit={generate}>
+          ... Write me a new case UI removed for single offline story mode ...
+        </form>
+      */}
+
       {error && <p className="error center">{error}</p>}
     </div>
   );

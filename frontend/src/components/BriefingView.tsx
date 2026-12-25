@@ -3,7 +3,7 @@ import { Headphones, Mic, MicOff, PhoneCall, PhoneOutgoing, Play, Sparkles } fro
 import type { Snapshot } from "../types";
 import type { MicHandle, VoiceMode } from "../voice_sdk/useVoice";
 import { cx, type CastIndex } from "../lib/format";
-import { Avatar } from "./Avatar";
+import { CharacterVisual } from "./CharacterVisual";
 
 const SETTING_LABELS: Record<string, string> = {
   location: "Where",
@@ -90,7 +90,11 @@ export function BriefingView({
           </dl>
         )}
         <blockquote className="casefile-brief">
-          {hero && <Avatar name={hero.name} color={hero.color} size={36} />}
+          {hero && (
+            <div className="brief-portrait-sm">
+              <CharacterVisual id={hero.id} name={hero.name} color={hero.color} />
+            </div>
+          )}
           <div>
             <p className="small muted">{hero?.name}, on the line</p>
             <p>{s.briefing}</p>
@@ -100,7 +104,9 @@ export function BriefingView({
         <div className="casefile-people">
           {snap.suspects.map((p) => (
             <div key={p.id} className="person" style={{ "--c": p.color } as CSSProperties}>
-              <Avatar name={p.name} color={p.color} size={34} />
+              <div className="brief-portrait-sm">
+                <CharacterVisual id={p.id} name={p.name} color={p.color} />
+              </div>
               <div>
                 <p className="person-name">{p.name}</p>
                 <p className="small muted">{p.role}</p>
@@ -115,7 +121,9 @@ export function BriefingView({
             <div className="casefile-people casefile-experts">
               {snap.experts.map((p) => (
                 <div key={p.id} className="person" style={{ "--c": p.color } as CSSProperties}>
-                  <Avatar name={p.name} color={p.color} size={28} />
+                  <div className="brief-portrait-xs">
+                    <CharacterVisual id={p.id} name={p.name} color={p.color} />
+                  </div>
                   <div>
                     <p className="person-name">{p.name}</p>
                     <p className="small muted">{p.role}</p>
@@ -132,7 +140,9 @@ export function BriefingView({
           <h2 className="panel-title">Your squad</h2>
           {snap.officers.map((o) => (
             <div key={o.id} className="person" style={{ "--c": o.color } as CSSProperties}>
-              <Avatar name={o.name} color={o.color} size={34} />
+              <div className="brief-portrait-sm">
+                <CharacterVisual id={o.id} name={o.name} color={o.color} />
+              </div>
               <div>
                 <p className="person-name">{o.name}</p>
                 <p className="small muted">{o.role}</p>

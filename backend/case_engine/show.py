@@ -257,7 +257,8 @@ class Show:
     async def officer_changed(self, officer_id: str) -> None:
         current = self.crew.current_task(officer_id)
         queued = self.crew.queued(officer_id)
-        await self.emit({"type": "officer.updated", "officer": self.projection.officer_view(officer_id, current, queued, self.focus)})
+        guess = self.session().get("guess")
+        await self.emit({"type": "officer.updated", "officer": self.projection.officer_view(officer_id, current, queued, self.focus, guess)})
         await self._refresh_presence()
 
     async def _refresh_presence(self) -> None:
@@ -572,15 +573,32 @@ class Show:
                 con = case.contradictions[found[-1]["contradiction_id"]]
                 lines.append({"text": con.explanation})
         else:
-            scores = self.planner.suspicion()
-            top = max(scores, key=lambda k: scores[k]) if scores and max(scores.values()) > 0 else None
-            if top:
-                lines.append({"text": f"Too early to be sure, {ctx.address}, but {ctx.name(top)} has the most to explain so far."})
+            lower_q = text.lower()
+            if officer == "hero" and case.culprit == "hero" and any(
+                k in lower_q for k in ("unit 09", "unit zero-nine", "unit nine", "debt", "jacket", "badge", "where were you", "did you", "guilty", "you")
+            ):
+                lines.append({"text": f"Careful, {ctx.address}. I'm on your side — if someone cloned Unit zero-nine or wore a grey jacket, that's a setup. Keep the heat on Rhea until the lab finishes."})
+            else:
+                scores = self.planner.suspicion()
+                top = max(scores, key=lambda k: scores[k]) if scores and max(scores.values()) > 0 else None
+                if top:
+                    lines.append({"text": f"Too early to be sure, {ctx.address}, but {ctx.name(top)} has the most to explain so far."})
+        private_truth = ""
+        if officer == "hero" and case.culprit == "hero":
+            guilt_lines = [i.text for i in case.items.values() if i.leak_patterns]
+            if guilt_lines:
+                private_truth = (
+                    "\nPRIVATE TRUTH (NEVER confess or admit guilt, even if directly accused!):\n"
+                    f"- {guilt_lines[0]}\n"
+                    "- Stay calm, charming, and professional. Subtly steer the Chief toward other suspects or framing theories. "
+                    "Only let a slight edge of defensiveness slip if pressed directly about Unit 09, your debt, or the jacket."
+                )
         system = render(
             "chief_reply_system", name=char.name, role=char.role, chief=ctx.name("chief"), address=ctx.address, case_title=case.title,
             bio=char.persona.get("bio", ""), speech_style=char.persona.get("speech_style", ""),
             knowledge_block=ctx.knowledge.knowledge_block("hero" if officer == "hero" else officer),
             contradictions_block=bullets([case.contradictions[r["contradiction_id"]].explanation for r in found]), activity=activity,
+            private_truth=private_truth,
         )
         reply = await ctx.gateway.json(
             role="chat", schema=SpokenReply, system=system, user=render("chief_reply_user", utterance=text), purpose="chief_reply",
@@ -613,7 +631,8 @@ class Show:
             return self.radio("control", CONTROL["guess_too_late"])
         if phase == "briefing":
             return self.radio("control", CONTROL["not_started"])
-        if not suspect or suspect not in {c.id for c in self.case.suspects}:
+        allowed_guess = {c.id for c in self.case.suspects} | {o.id for o in self.case.officers}
+        if not suspect or suspect not in allowed_guess:
             return self.radio("control", CONTROL["not_a_suspect"])
         session = self.session()
         current = session.get("guess")
@@ -627,6 +646,8 @@ class Show:
         await self.emit({"type": "guess.updated", "guess": self.projection.guess_view(guess)})
         for c in self.case.suspects:
             await self.emit({"type": "suspect.updated", "suspect": self.projection.suspect_view(c.id, guess)})
+        for oid in OFFICER_IDS:
+            await self.officer_changed(oid)
         return self.radio("control", fill(CONTROL["guess_changed" if current else "guess_locked"], name=name))
 
     async def set_paused(self, paused: bool) -> asyncio.Task | None:
@@ -933,27 +954,34 @@ class Show:
         accused = closing.get("accused_id") or self.planner.arrest_target()
         verdict = self.rules.verdict(accused)
         achar = case.char(accused)
-        scene = await self.runner.open_scene("arrest", "hero", ["hero", "meera", "kabir", accused], f"The arrest: {achar.name}")
+        insider = accused == "hero"
+        accuser = "meera" if insider else "hero"
+        scene = await self.runner.open_scene("arrest", "hero", ["hero", "meera", "kabir", accused] if not insider else ["meera", "kabir", "hero"],
+                                             f"The arrest: {achar.name}")
         say = self.runner.say
-        await say(scene, "control", None, "narration", [self.runner.seg(fill(CONTROL["scene_arrest"], target_name=achar.name))])
-        await say(scene, "hero", accused, "accusation", [self.runner.seg(fill(OFFICER["accuse_open"], accused_first=achar.first_name))])
+        if insider:
+            await say(scene, "control", None, "narration",
+                      [self.runner.seg(f"Interview room one. Meera and Kabir bring in {achar.name}.")])
+        else:
+            await say(scene, "control", None, "narration", [self.runner.seg(fill(CONTROL["scene_arrest"], target_name=achar.name))])
+        await say(scene, accuser, accused, "accusation", [self.runner.seg(fill(OFFICER["accuse_open"], accused_first=achar.first_name))])
         evidence = self.arrest_evidence(accused)
         if evidence:
             text = ". ".join(case.items[i].text.rstrip(".") for i in evidence)
-            await say(scene, "hero", accused, "accusation", [self.runner.seg(text, items=evidence)])
-        await say(scene, "hero", accused, "accusation", [self.runner.seg(OFFICER["accuse_close"])])
+            await say(scene, accuser, accused, "accusation", [self.runner.seg(text, items=evidence)])
+        await say(scene, accuser, accused, "accusation", [self.runner.seg(OFFICER["accuse_close"])])
         endings = case.variant.endings
         outcome = verdict["outcome"]
         if outcome == "correct_strong":
             segments = await self.confession(accused)
             team = {o.id: "heard" for o in case.officers}
-            await say(scene, accused, "hero", "confession", segments, learners=team)
+            await say(scene, accused, accuser, "confession", segments, learners=team)
         elif outcome == "correct_weak":
             lines = (endings.get("correct_weak") or {}).get("lines") or [NPC_GENERIC["weak_denial"]]
-            await say(scene, accused, "hero", "denial", [self.runner.seg(l) for l in lines])
+            await say(scene, accused, accuser, "denial", [self.runner.seg(l) for l in lines])
         else:
             line = achar.persona.get("wrong_accusation_line") or NPC_GENERIC["wrong_accusation"]
-            await say(scene, accused, "hero", "denial", [self.runner.seg(line)])
+            await say(scene, accused, accuser, "denial", [self.runner.seg(line)])
         wrap = (endings.get(outcome) or {}).get("wrap_up") or {}
         if wrap.get("speaker") in case.characters and wrap.get("line"):
             await say(scene, wrap["speaker"], "hero", "wrap_up", [self.runner.seg(fill(wrap["line"], hero_first=ctx.hero_first,
@@ -990,7 +1018,7 @@ class Show:
             purpose="confession", session_id=ctx.sid, mock_ctx={"fallback": ending.get("fallback"), "must_mention": must},
             max_tokens=400, temperature=0.7,
         )
-        allowed = {r.item for r in char.knowledge}
+        allowed = {r.item for r in char.knowledge} | set(must)
         segs = [Segment(text=clean_text(s.text), items=[i for i in s.items if i in allowed and i in case.items]) for s in reply.segments[:5]]
         segs = [s for s in segs if s.text]
         if segs and must and not any(i in s.items for s in segs for i in must):

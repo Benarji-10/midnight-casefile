@@ -62,7 +62,8 @@ class Projection:
                 "text": u["text_full"], "tactic": u.get("tactic"), "emotion": meta.get("emotion"), "refs": ids,
                 "duration_s": u.get("duration_s"), "created_at": u["created_at"]}
 
-    def officer_view(self, officer_id: str, current: dict[str, Any] | None, queued: list[dict[str, Any]], focus: str) -> dict[str, Any]:
+    def officer_view(self, officer_id: str, current: dict[str, Any] | None, queued: list[dict[str, Any]], focus: str,
+                     guess: dict[str, Any] | None = None) -> dict[str, Any]:
         c = self.case.char(officer_id)
         activity, target = "Standing by", None
         if current:
@@ -80,6 +81,7 @@ class Projection:
         return {"id": officer_id, "name": c.name, "first_name": c.first_name, "role": c.role, "color": self.colors.get(officer_id),
                 "status": "busy" if current else "idle", "activity": activity, "target_id": target,
                 "scene_id": active["id"] if active else None, "focus": focus == officer_id, "dtmf": c.dtmf,
+                "guessed": bool(guess and guess.get("suspect_id") == officer_id),
                 "queue": [{"id": t["id"], "label": (t.get("instruction_text") or "")[:80], "source": t["source"]} for t in queued]}
 
     def claim_status(self, claim_id: str) -> str:
@@ -185,7 +187,7 @@ class Projection:
         for o in self.case.officers:
             cur = self.repo.task(current[o.id]) if current.get(o.id) else None
             queued = [t for t in self.repo.tasks(sid, officer_id=o.id, statuses=["queued"])]
-            officers.append(self.officer_view(o.id, cur, queued, focus))
+            officers.append(self.officer_view(o.id, cur, queued, focus, guess))
         hero_known = self.ctx.knowledge.known("hero")
         started = session.get("started_g")
         closing = session.get("closing") or {}

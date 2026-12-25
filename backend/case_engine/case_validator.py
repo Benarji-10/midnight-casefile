@@ -81,8 +81,8 @@ def validate_case(case: CaseFile, squad: Squad, variant: VariantDef) -> Validati
             need_item(i, "vault.discovered_by")
     for i in case.briefing.get("items", []):
         need_item(i, "briefing.items")
-    if variant.culprit not in chars or chars[variant.culprit].kind != "suspect":
-        err(f"variant {variant.id}: culprit {variant.culprit} is not a suspect")
+    if variant.culprit not in chars or chars[variant.culprit].kind not in ("suspect", "lead"):
+        err(f"variant {variant.id}: culprit {variant.culprit} is not a suspect or lead officer")
     for p in variant.pillars:
         for combo in p.any_of:
             for i in combo:
@@ -194,12 +194,16 @@ def validate_case(case: CaseFile, squad: Squad, variant: VariantDef) -> Validati
         if any(a != a.lower() for a in c.aliases):
             err(f"{c.id}: aliases must be lowercase")
 
-    # 11. culprit secrets
+    # 11. culprit secrets (for an insider lead-officer culprit, secrets live on the case's leak-patterned items)
     culprit = chars[variant.culprit]
     culprit_never = {r.item for r in culprit.knowledge if r.level == "never"}
+    culprit_known = {r.item for r in culprit.knowledge}
+    if culprit.kind == "lead":
+        guilt_items = {i.id for i in items.values() if i.leak_patterns}
+        culprit_never |= guilt_items
+        culprit_known |= guilt_items
     if not culprit_never:
         err(f"culprit {culprit.id} has no never items")
-    culprit_known = {r.item for r in culprit.knowledge}
     for name, ending in variant.endings.items():
         if isinstance(ending, dict):
             for i in ending.get("must_mention", []):
@@ -207,7 +211,8 @@ def validate_case(case: CaseFile, squad: Squad, variant: VariantDef) -> Validati
                     err(f"endings.{name}: culprit does not know {i}")
 
     # 12. leak patterns for never items
-    for i in sorted(never_items):
+    all_never = set(never_items) | (culprit_never if culprit.kind == "lead" else set())
+    for i in sorted(all_never):
         if not items[i].leak_patterns:
             err(f"never item {i} needs leak_patterns")
         for pattern in items[i].leak_patterns:
