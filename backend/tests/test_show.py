@@ -9,6 +9,30 @@ from tests.conftest import Session, clue, configure, lines_of, make_client
 from voice_core.relay_protocol import validate_outbound
 
 
+def test_the_show_waits_for_the_browser_to_finish_speaking(session: Session) -> None:
+    ui = session.open_ui()
+    session.open_sim()
+    session.send(type="setup", callSid="SIM-ACK", playbackAcks=True)
+    greeting = session.expect_speech("hero")
+    line_id = greeting["item_id"]
+    ui.expect(lambda m: m["type"] == "line.started" and str(m["line"]["id"]) == line_id)
+    time.sleep(1.0)  # the estimate is ~10 ms at this time scale: only the missing ack can be holding the line open
+    assert not [m for m in ui.all() if m["type"] == "line.finished" and str(m["line_id"]) == line_id]
+    session.send(type="played", item_id=line_id, state="started")
+    session.send(type="played", item_id=line_id, state="ended")
+    ui.expect(lambda m: m["type"] == "line.finished" and str(m["line_id"]) == line_id, timeout=5)
+
+
+def test_a_barge_in_releases_lines_waiting_for_the_browser(session: Session) -> None:
+    ui = session.open_ui()
+    session.open_sim()
+    session.send(type="setup", callSid="SIM-ACK", playbackAcks=True)
+    line_id = session.expect_speech("hero")["item_id"]
+    ui.expect(lambda m: m["type"] == "line.started" and str(m["line"]["id"]) == line_id)
+    session.send(type="interrupt", utteranceUntilInterrupt="Sir,", durationUntilInterruptMs=300)
+    ui.expect(lambda m: m["type"] == "line.finished" and str(m["line_id"]) == line_id, timeout=5)
+
+
 def test_the_squad_waits_for_the_chief_then_investigates_on_its_own(session: Session) -> None:
     ui = session.open_ui()
     session.open_sim()

@@ -14,6 +14,7 @@ class Setup:
     call_sid: str = ""
     caller: str = ""
     reconnect: bool = False
+    acks: bool = False  # the browser simulator reports when each line is actually spoken
 
 
 @dataclass

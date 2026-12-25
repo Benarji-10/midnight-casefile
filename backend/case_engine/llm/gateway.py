@@ -26,6 +26,33 @@ logger = logging.getLogger(__name__)
 T = TypeVar("T", bound=BaseModel)
 Role = Literal["router", "chat", "dialogue", "planner", "casegen"]
 PRIORITY_ROLES = {"router", "chat"}
+MIN_OUTPUT_TOKENS = 1500
+MAX_RATE_LIMIT_WAIT_S = 10.0
+
+
+class LLMProviderError(RuntimeError):
+    """An HTTP error from an OpenAI-compatible provider, with the provider's own explanation."""
+
+    def __init__(self, provider: str, model: str, status: int, detail: str) -> None:
+        super().__init__(f"{provider} {model} HTTP {status}: {detail}")
+        self.status = status
+        self.detail = detail
+
+
+def _error_detail(res: httpx.Response) -> str:
+    try:
+        err = res.json().get("error")
+        detail = err.get("message") if isinstance(err, dict) else err
+    except (ValueError, AttributeError):
+        detail = None
+    return " ".join(str(detail or res.text or res.reason_phrase).split())[:240]
+
+
+def _retry_after(res: httpx.Response) -> float | None:
+    try:
+        return float(res.headers.get("retry-after", ""))
+    except ValueError:
+        return None
 # Thinking tokens count toward max_output_tokens, so the cap grows with the thinking level.
 OUTPUT_FLOOR = {"minimal": 2048, "low": 4096, "medium": 8192, "high": 16384, "xhigh": 32768}
 PROVIDER_DEFAULTS: dict[str, dict[str, str]] = {
@@ -235,27 +262,38 @@ class LLMGateway:
             candidates += [m for m in ("openai/gpt-oss-120b", "llama-3.1-8b-instant") if m != model]
         last_error: Exception | None = None
         for cand in candidates:
-            payload: dict[str, Any] = {
-                "model": cand,
-                "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
-                "response_format": {"type": "json_object"},
-                "temperature": temperature,
-                "max_tokens": max_tokens,
-            }
-            if "gpt-oss" in cand:
-                payload["reasoning_effort"] = "low"
-                payload["max_tokens"] = max_tokens + 400
-            res = await self._http.post(
-                self._endpoint(), headers={"Authorization": f"Bearer {self.settings.llm_api_key}"}, json=payload
-            )
-            if res.status_code in (404, 429) and cand != candidates[-1]:
-                last_error = httpx.HTTPStatusError(str(res.status_code), request=res.request, response=res)
-                continue
-            res.raise_for_status()
-            body = res.json()
-            usage = body.get("usage") or {}
-            return (body["choices"][0]["message"]["content"] or "").strip(), {
-                "input": usage.get("prompt_tokens", 0), "output": usage.get("completion_tokens", 0)}
+            budget = max_tokens + (400 if "gpt-oss" in cand else 0)
+            for attempt in range(3):
+                payload: dict[str, Any] = {
+                    "model": cand,
+                    "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
+                    "response_format": {"type": "json_object"},
+                    "temperature": temperature,
+                    "max_tokens": budget,
+                }
+                if "gpt-oss" in cand:
+                    payload["reasoning_effort"] = "low"
+                res = await self._http.post(
+                    self._endpoint(), headers={"Authorization": f"Bearer {self.settings.llm_api_key}"}, json=payload
+                )
+                if res.status_code < 400:
+                    body = res.json()
+                    usage = body.get("usage") or {}
+                    return (body["choices"][0]["message"]["content"] or "").strip(), {
+                        "input": usage.get("prompt_tokens", 0), "output": usage.get("completion_tokens", 0)}
+                last_error = LLMProviderError(self.provider, cand, res.status_code, _error_detail(res))
+                if res.status_code in (401, 403):
+                    raise last_error  # a bad key will not get better with another model
+                if res.status_code == 413 and budget > MIN_OUTPUT_TOKENS:
+                    # Groq counts the requested output against the per-minute token limit; ask for less.
+                    budget = max(MIN_OUTPUT_TOKENS, budget // 2)
+                    continue
+                wait = _retry_after(res)
+                if res.status_code == 429 and attempt == 0 and wait is not None and wait <= MAX_RATE_LIMIT_WAIT_S:
+                    await asyncio.sleep(wait)
+                    continue
+                break  # try the next model
+            logger.warning("%s", last_error)
         raise last_error or RuntimeError("no model candidates")
 
     async def _call_gemini(self, model: str, system: str, user: str, max_tokens: int, temperature: float,

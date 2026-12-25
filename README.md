@@ -122,7 +122,21 @@ LLM_THINKING_LEVEL=high
   * For snappier command parsing, set `LLM_THINKING_ROUTER=low`.
   * `LLM_SESSION_CALL_CAP` (default 900) bounds the cost of one session.
 * If a Gemini call fails, that one line falls back to the offline storyteller, so the show never stalls. Case writing
-  retries once and then falls back to a ready-made case.
+  retries once and then falls back to a ready-made case; the lobby then shows the provider's actual error.
+
+### Using Groq instead
+
+```dotenv
+LLM_PROVIDER=groq
+LLM_API_KEY=<your Groq key, starts with gsk_>
+LLM_MODEL=llama-3.3-70b-versatile
+```
+
+* Groq's free tier has low per-minute limits (requests and tokens). When one model is rate-limited, the gateway waits
+  briefly and then tries `openai/gpt-oss-120b` and `llama-3.1-8b-instant`.
+* The case writer asks for `LLM_CASEGEN_MAX_TOKENS` (default 8000) tokens, which fits the free tier. Raise it only on a
+  paid tier.
+* If the lobby says a case is "ready-made", it also prints the reason (for example `HTTP 401: Invalid API Key`).
 
 ## 7. Configuration
 

@@ -5,7 +5,7 @@ import type { LiveLine, LiveScene } from "../state/store";
 import { useStickToBottom } from "../state/useStickToBottom";
 import { clockTime, colorOf, cx, firstNameOf, humanize, nameOf, SCENE_LABELS, type CastIndex } from "../lib/format";
 import { Avatar } from "./Avatar";
-import { TypedText } from "./TypedText";
+import { LineText } from "./LineText";
 
 const OFFICERS = new Set(["hero", "meera", "kabir"]);
 const VISIBLE_SCENES = 8;
@@ -25,7 +25,7 @@ export function LineRow({ line, cast, clues, voiceOn = false }: { line: LiveLine
   if (line.kind === "narration") {
     return (
       <div className="line line-narration">
-        <TypedText text={line.text} startedAt={line.startedAt} durationMs={line.durationMs} done={line.done} />
+        <LineText line={line} />
       </div>
     );
   }
@@ -45,7 +45,7 @@ export function LineRow({ line, cast, clues, voiceOn = false }: { line: LiveLine
           {!line.done && line.audible && voiceOn && <Headphones size={12} className="line-audible" aria-label="on your headset" />}
         </div>
         <p className="line-text">
-          <TypedText text={line.text} startedAt={line.startedAt} durationMs={line.durationMs} done={line.done} />
+          <LineText line={line} />
         </p>
         {line.done && refs.length > 0 && (
           <div className="line-refs">

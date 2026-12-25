@@ -5,7 +5,7 @@ import type { LiveLine } from "../state/store";
 import { useStickToBottom } from "../state/useStickToBottom";
 import { clockTime, colorOf, cx, firstNameOf, nameOf, type CastIndex } from "../lib/format";
 import { Avatar } from "./Avatar";
-import { TypedText } from "./TypedText";
+import { LineText } from "./LineText";
 
 interface RadioPanelProps {
   lines: LiveLine[];
@@ -56,7 +56,7 @@ export function RadioPanel({ lines, cast, tip, phase, onForwardTip }: RadioPanel
               {!mine && <Avatar name={nameOf(cast, line.speaker_id, line.speaker_name)} color={color} size={26} speaking={!line.done} />}
               <div className="radio-bubble">
                 <span className="radio-who">{mine ? "You" : firstNameOf(cast, line.speaker_id, line.speaker_name)}</span>
-                <TypedText text={line.text} startedAt={line.startedAt} durationMs={line.durationMs} done={line.done} />
+                <LineText line={line} />
               </div>
             </div>
           );

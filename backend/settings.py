@@ -50,6 +50,7 @@ class Settings(BaseSettings):
     llm_thinking_casegen: ThinkingLevel = ""
     llm_timeout_s: float = 60.0
     llm_casegen_timeout_s: float = 300.0
+    llm_casegen_max_tokens: int = 8000  # case-file size for non-Gemini providers (Groq counts it against its token limit)
     llm_max_concurrency: int = 4
     llm_session_call_cap: int = 900
 

@@ -60,6 +60,7 @@ export interface GenerationJob {
   title: string | null;
   tagline: string | null;
   fallback: string | null;
+  reason: string | null;
   error: string | null;
   theme: string;
 }

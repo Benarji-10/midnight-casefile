@@ -505,15 +505,26 @@ Anything left goes to the LLM (`router` role, `ChiefIntent` schema), which `norm
 
 ### 9.2 Relay frames (`api/ws_routes.py`, `voice_core/relay_protocol.py`)
 * **Inbound**:
-  * `setup` → `Setup`;
+  * `setup` → `Setup` (the browser simulator adds `playbackAcks: true`);
   * `prompt` (final) → `ChiefSpeech`;
   * `dtmf` → `ChiefDtmf`;
   * `interrupt` → `Interrupt`;
+  * `played {item_id, state: started|ended}` (simulator only) → `Show.on_played`;
   * `info`/`error`.
 * **Outbound**: `text` (`last: true`), voice switches, and `end` (`handoffData`). `validate_outbound` rejects
   undocumented keys on the Twilio socket.
 * `/ws/sim` is the browser simulator. It uses the same inbound frames, and outbound `text` frames carry extra fields:
   `speaker`, `speaker_name`, `voice` (gender/lang/pitch/rate for browser TTS), `item_id` and `thread`.
+
+### 9.2a Keeping text and voice in step
+* **Browser voices (exact).** With `playbackAcks`, the simulator reports when each line starts and finishes being
+  spoken. `Show.perform` waits for that `ended` message (the estimate only bounds a lost ack at 3× + 15 s) instead
+  of guessing, so lines never queue up behind slower speech. A barge-in, hang-up or shutdown releases the waiters.
+  On screen, `LineText` types each audible line by the speech queue's real progress (word boundaries, held back until
+  the engine's `onstart`), so text and voice start and end together (measured within about 50 ms).
+* **Twilio calls (estimated).** ConversationRelay sends no "playback finished" message, so the server paces lines by
+  `TTS_START_S + words / WORDS_PER_S`, and the board starts the text `TTS_START_S` after the audio is sent. If your
+  voice speaks faster or slower, tune `WORDS_PER_S`.
 
 ### 9.3 Multiple voices (`voice_router.py`)
 * `config_switch` (default) sends a voice-config frame whenever the speaker changes.
@@ -556,7 +567,16 @@ configured, so the game still works.
   per-session call cap (`LLM_SESSION_CALL_CAP`). Usage is counted per session (`calls`, `input`, `output`, `thoughts`)
   and shown on the verdict page.
 * **Failures**: any provider error falls back to the **mock** for that call, so the game never stalls. Case generation
-  uses `strict=True` instead, so it can retry or use the sample.
+  uses `strict=True` instead, so it can retry or use the sample, and the lobby shows the provider's own reason.
+* **OpenAI-compatible providers (Groq, OpenAI, NVIDIA)**:
+  * JSON mode only guarantees valid JSON, not field names, so every prompt spells out its JSON shape. The case
+    blueprint prompt gets `blueprint_format_hint()` appended for these providers (Gemini receives the real schema).
+  * Case size for these providers is `LLM_CASEGEN_MAX_TOKENS` (default 8000). Groq counts the requested output against
+    its per-minute token limit, so a larger request is rejected with HTTP 413; the gateway also halves the request and
+    retries on a 413.
+  * HTTP 429 waits for `Retry-After` (up to 10 s) once, then moves on. On Groq the fallback models are
+    `openai/gpt-oss-120b` and `llama-3.1-8b-instant`, which have separate rate limits.
+  * HTTP 401/403 stop immediately (a bad key). Errors carry the provider's message (`LLMProviderError`).
 * **Mock** (`mock.py`) is deterministic and implements every purpose (`npc_reply`, `officer_turn`, `debrief`,
   `plan_choice`, `chief_intent`, `chief_reply`, `confession`, `case_blueprint`).
 
@@ -702,6 +722,7 @@ Rate limits: 20 session creations/min and 6 case generations/min per IP.
 | `LLM_THINKING_LEVEL` | `high` | `minimal`/`low`/`medium`/`high`/`xhigh` (Hydrogen: minimal ⇒ low) |
 | `LLM_THINKING_ROUTER` / `LLM_THINKING_CASEGEN` | – | per-role thinking overrides |
 | `LLM_TIMEOUT_S` / `LLM_CASEGEN_TIMEOUT_S` | 60 / 300 | request timeouts |
+| `LLM_CASEGEN_MAX_TOKENS` | 8000 | case-file size for non-Gemini providers (Groq limits requested output) |
 | `LLM_MAX_CONCURRENCY` / `LLM_SESSION_CALL_CAP` | 4 / 900 | throughput and cost bounds |
 | `GAME_TIME_SCALE` | 1.0 | < 1 speeds up all game timers |
 | `GAME_SCENE_MAX_TURNS` | 6 | officer questions per scene (cap) |

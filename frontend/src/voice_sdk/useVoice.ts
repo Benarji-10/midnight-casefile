@@ -30,6 +30,8 @@ interface PlayingItem {
   /** From `boundary` events: start of the word being spoken (barge-in prefix) and its end (captions). */
   wordStart: number | null;
   wordEnd: number | null;
+  /** The voice engine has begun producing sound for the current chunk (`onstart`). */
+  voiced: boolean;
   silent: boolean;
   utterance: SpeechSynthesisUtterance | null;
   timer: number | undefined;
@@ -39,6 +41,16 @@ export interface BargeCut {
   prefix: string;
   ms: number;
 }
+
+/** Where a line is in the browser's speech queue; lets the board type text in step with the voice. */
+export interface SpeechProgress {
+  state: "queued" | "playing" | "done" | "unknown";
+  /** Characters spoken so far (only meaningful while `playing`). */
+  index: number;
+}
+
+const FINISHED_MEMORY = 300;
+const VOICE_START_GRACE_MS = 1500;
 
 function firstWords(text: string, count = 1): string {
   return text.trim().split(/\s+/).slice(0, count).join(" ");
@@ -54,7 +66,10 @@ class SpeechQueue {
   private muted = false;
   private held = false;
   private ticker: number | undefined;
+  private finished = new Set<string>();
   onDrained: (() => void) | null = null;
+  /** Tells the server when a line starts and finishes being spoken, so it paces the show by the real voice. */
+  report: ((itemId: string, state: "started" | "ended") => void) | null = null;
 
   constructor(private readonly notify: () => void) {}
 
@@ -71,17 +86,33 @@ class SpeechQueue {
     return this.queue.length > 0 && this.queue[0].interruptible;
   }
 
+  private spokenIndex(p: PlayingItem): number {
+    const estimate = this.heardIndex(p);
+    const spoken = p.wordEnd !== null && !p.silent ? Math.max(p.wordEnd, estimate) : estimate;
+    return Math.min(p.frame.token.length, spoken);
+  }
+
+  private remember(itemId: string): void {
+    this.finished.add(itemId);
+    if (this.finished.size > FINISHED_MEMORY) this.finished.delete(this.finished.values().next().value as string);
+  }
+
+  progress(itemId: string): SpeechProgress {
+    if (this.playing && this.playing.frame.item_id === itemId) return { state: "playing", index: this.spokenIndex(this.playing) };
+    if (this.queue.some((f) => f.item_id === itemId)) return { state: "queued", index: 0 };
+    if (this.finished.has(itemId)) return { state: "done", index: Number.MAX_SAFE_INTEGER };
+    return { state: "unknown", index: 0 };
+  }
+
   current(): NowSpeaking | null {
     const p = this.playing;
     if (!p) return null;
-    const estimate = this.heardIndex(p);
-    const spoken = p.wordEnd !== null && !p.silent ? Math.max(p.wordEnd, estimate) : estimate;
     return {
       itemId: p.frame.item_id,
       speaker: p.frame.speaker,
       speakerName: p.frame.speaker_name,
       token: p.frame.token,
-      spokenIndex: Math.min(p.frame.token.length, spoken),
+      spokenIndex: this.spokenIndex(p),
       interruptible: p.frame.interruptible,
       silent: p.silent,
     };
@@ -144,8 +175,12 @@ class SpeechQueue {
 
   stopAll(): void {
     const p = this.playing;
+    const dropped = [...this.queue];
     this.playing = null;
     this.queue = [];
+    // Cut lines show their full text; the server learns of the cut through the interrupt frame or the closed socket.
+    if (p) this.remember(p.frame.item_id);
+    dropped.forEach((f) => this.remember(f.item_id));
     if (p) {
       window.clearTimeout(p.timer);
       p.utterance = null;
@@ -171,10 +206,12 @@ class SpeechQueue {
       segStartedAt: now,
       wordStart: null,
       wordEnd: null,
+      voiced: false,
       silent: this.muted,
       utterance: null,
       timer: undefined,
     };
+    this.report?.(next.item_id, "started");
     this.startTicker();
     this.playChunk(this.playing);
   }
@@ -191,6 +228,7 @@ class SpeechQueue {
     p.segStartedAt = Date.now();
     p.wordStart = null;
     p.wordEnd = null;
+    p.voiced = false;
     p.silent = this.muted || !speechSupported();
     if (p.silent) {
       p.timer = window.setTimeout(() => this.chunkDone(p, null), estimateSpeechMs(chunk.text, p.frame.voice.rate));
@@ -199,7 +237,10 @@ class SpeechQueue {
     const u = new SpeechSynthesisUtterance(chunk.text);
     castUtterance(u, p.frame.speaker, p.frame.voice);
     u.onstart = () => {
-      if (this.playing === p && p.utterance === u) p.segStartedAt = Date.now();
+      if (this.playing === p && p.utterance === u) {
+        p.segStartedAt = Date.now();
+        p.voiced = true;
+      }
     };
     u.onboundary = (ev) => {
       if (this.playing !== p || p.utterance !== u) return;
@@ -232,7 +273,9 @@ class SpeechQueue {
   private finish(p: PlayingItem): void {
     if (this.playing !== p) return;
     this.playing = null;
+    this.remember(p.frame.item_id);
     this.stopTicker();
+    this.report?.(p.frame.item_id, "ended");
     this.notify();
     this.pump();
     if (!this.busy && this.onDrained) this.onDrained();
@@ -244,6 +287,8 @@ class SpeechQueue {
     const chunk = p.chunks[p.chunkIndex];
     if (!chunk) return token.length;
     if (!p.silent && p.wordStart !== null) return p.wordStart;
+    // Real voices take a moment to start: hold the text back until sound begins (or the engine never says so).
+    if (!p.silent && !p.voiced && Date.now() - p.segStartedAt < VOICE_START_GRACE_MS) return chunk.start;
     const total = estimateSpeechMs(p.segText, p.frame.voice.rate);
     const fraction = Math.min(1, Math.max(0, (Date.now() - p.segStartedAt) / total));
     const index = p.segStart + Math.floor(fraction * p.segText.length);
@@ -322,6 +367,8 @@ export interface VoiceHandle {
   micMuted: boolean;
   toggleMicMuted: () => void;
   nowSpeaking: NowSpeaking | null;
+  /** Where a line is in the browser's speech queue (drives text that follows the voice). */
+  speechProgress: (itemId: string) => SpeechProgress;
   queued: number;
   canBargeIn: boolean;
   /** The server closed the case and ended the call. */
@@ -419,6 +466,7 @@ export function useVoice({ sid, token, liveReady }: UseVoiceOptions): VoiceHandl
     const ws = simRef.current;
     simRef.current = null;
     queue.onDrained = null;
+    queue.report = null;
     if (ws) {
       try {
         ws.close(1000, "hangup");
@@ -452,7 +500,8 @@ export function useVoice({ sid, token, liveReady }: UseVoiceOptions): VoiceHandl
     simRef.current = ws;
     ws.onopen = () => {
       if (simRef.current !== ws) return;
-      ws.send(JSON.stringify({ type: "setup", callSid: `SIM-${Date.now()}` }));
+      queue.report = (itemId, state) => sendSim({ type: "played", item_id: itemId, state });
+      ws.send(JSON.stringify({ type: "setup", callSid: `SIM-${Date.now()}`, playbackAcks: true }));
       setMode("sim");
     };
     ws.onmessage = (ev) => {
@@ -482,6 +531,7 @@ export function useVoice({ sid, token, liveReady }: UseVoiceOptions): VoiceHandl
       if (simRef.current !== ws) return;
       simRef.current = null;
       queue.onDrained = null;
+      queue.report = null;
       queue.stopAll();
       setMode("off");
       if (ev.code === 1008) setNotice("The simulator line was refused: this case file is no longer valid.");
@@ -700,6 +750,7 @@ export function useVoice({ sid, token, liveReady }: UseVoiceOptions): VoiceHandl
   useEffect(() => () => hangUp(), [hangUp]);
 
   const nowSpeaking = useMemo(() => queue.current(), [queue, tick]);
+  const speechProgress = useCallback((itemId: string) => queue.progress(itemId), [queue]);
 
   const mic = useMemo<MicHandle>(
     () => ({ supported: recognitionCtor() !== null, listening, interim, start: startMic, stop: finishMic }),
@@ -716,6 +767,7 @@ export function useVoice({ sid, token, liveReady }: UseVoiceOptions): VoiceHandl
     micMuted,
     toggleMicMuted,
     nowSpeaking,
+    speechProgress,
     queued: queue.queued,
     canBargeIn: mode === "sim" && queue.canBargeIn,
     callEnded,

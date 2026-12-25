@@ -202,7 +202,12 @@ export function LobbyPage({ health, healthError, saved, onOpen, onResume }: Lobb
                   <div>
                     <p className="job-title">{job.title}</p>
                     <p className="small muted">{job.tagline}</p>
-                    {job.fallback === "sample" && <p className="small warn">The LLM wasn't available, so this is a ready-made case from the shelf.</p>}
+                    {job.fallback === "sample" && (
+                      <p className="small warn">
+                        The LLM couldn't write this one, so it's a ready-made case from the shelf.
+                        {job.reason && <span className="muted"> Reason: {job.reason}</span>}
+                      </p>
+                    )}
                   </div>
                   <button type="button" className="btn btn-accent" onClick={() => open(job.case_id as string)} disabled={!!opening}>
                     <FolderOpen size={16} /> Open the case file

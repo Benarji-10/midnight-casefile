@@ -76,6 +76,8 @@ class Show:
         self.dtmf = keypad.DtmfMachine()
         self.audio = AudioChannel(self.clock, self.settings.tts_start_s, self.settings.words_per_s)
         self.transport: Transport | None = None
+        self.ack_playback = False
+        self._playing: dict[str, asyncio.Future] = {}
         self.router = VoiceRouter(self.case, self.settings, "sim")
         self.send_lock = asyncio.Lock()
         self.gate = asyncio.Event()
@@ -113,6 +115,7 @@ class Show:
     async def shutdown(self) -> None:
         self.stopping = True
         self.gate.set()
+        self._release_playback()
         await self.crew.stop()
         for task in list(self._tasks):
             task.cancel()
@@ -198,14 +201,45 @@ class Show:
         await self.emit({"type": "line.started", "line": self.projection.line_view(utt, line.thread) if utt else {},
                          "duration_s": round(self.clock.real(duration), 2), "audible": audible})
         if audible and send_audio and self.transport is not None and line.speaker_id != "chief":
-            playback = self.audio.play(line.text)
-            await self._send_line(line)
-            await playback.done
+            if self.ack_playback:
+                ended = self._expect_played(line)
+                await self._send_line(line)
+                await self._wait_played(line, ended, self.clock.real(duration))
+            else:
+                playback = self.audio.play(line.text)
+                await self._send_line(line)
+                await playback.done
         else:
             await self.clock.sleep(duration)
         await self.clock.sleep(self.settings.game_line_gap_ms / 1000.0)
         await self.emit({"type": "line.finished", "line_id": line.utterance_id, "scene_id": line.scene_id, "thread_id": line.thread})
         await self._after_line(line)
+
+    # ---- browser playback acknowledgements ---------------------------------------------------------------
+    def _expect_played(self, line: Line) -> asyncio.Future:
+        fut: asyncio.Future = asyncio.get_running_loop().create_future()
+        self._playing[str(line.utterance_id)] = fut
+        return fut
+
+    async def _wait_played(self, line: Line, fut: asyncio.Future, estimate_real_s: float) -> None:
+        """Wait until the browser says it finished speaking this line (the estimate only bounds a lost ack)."""
+        try:
+            await asyncio.wait_for(fut, timeout=estimate_real_s * 3 + 15)
+        except asyncio.TimeoutError:
+            logger.warning("no playback ack for line %s in %s; moving on", line.utterance_id, self.sid)
+        finally:
+            self._playing.pop(str(line.utterance_id), None)
+
+    def on_played(self, item_id: str, state: str) -> None:
+        fut = self._playing.get(item_id)
+        if state == "ended" and fut is not None and not fut.done():
+            fut.set_result(True)
+
+    def _release_playback(self) -> None:
+        """Barge-in, hang-up or shutdown: nobody will ever ack the lines that were queued."""
+        for fut in list(self._playing.values()):
+            if not fut.done():
+                fut.set_result(False)
 
     async def scene_started(self, scene: dict[str, Any]) -> None:
         await self.emit({"type": "scene.started", "scene": self.projection.scene_view(scene)})
@@ -337,6 +371,7 @@ class Show:
                 await self.on_keypad(cmd)
         elif isinstance(ev, Interrupt):
             self.audio.interrupt()
+            self._release_playback()
             self.hold(INTERRUPT_HOLD_S)
             self.repo.add_event(self.sid, "barge_in", "debug", {"heard": ev.prefix})
         elif isinstance(ev, HoldRelease):
@@ -378,6 +413,7 @@ class Show:
     # ==== the Chief's call ================================================================================
     async def attach(self, transport: Transport) -> None:
         self.transport = transport
+        self.ack_playback = False  # set by the browser's setup frame
         self.router = VoiceRouter(self.case, self.settings, transport.kind)
         self.repo.update_session(self.sid, mode="live" if transport.kind == "twilio" else "sim")
         await self.emit({"type": "call.status", "active": True, "mode": transport.kind})
@@ -385,7 +421,9 @@ class Show:
     async def detach(self, transport: Transport) -> None:
         if self.transport is transport:
             self.transport = None
+            self.ack_playback = False
             self.audio.clear()
+            self._release_playback()
             await self.emit({"type": "call.status", "active": False, "mode": transport.kind})
 
     def greeting_text(self) -> str:
@@ -394,6 +432,7 @@ class Show:
         return fill(OFFICER["welcome_back"], address=self.ctx.address)
 
     async def on_setup(self, ev: Setup) -> None:
+        self.ack_playback = ev.acks and ev.transport_kind == "sim"
         updates: dict[str, Any] = {"call_sid": ev.call_sid or None}
         if ev.caller and ev.transport_kind == "twilio" and ev.caller.startswith("+"):
             updates["caller_number"] = ev.caller

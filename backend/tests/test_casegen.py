@@ -124,6 +124,101 @@ async def test_generator_falls_back_to_the_offline_sample() -> None:
     assert row and row["source"] == "generated" and row["case"]["id"] == result.case.id
 
 
+# ---- a Groq-like provider: JSON mode only, a per-minute token limit that counts the requested output ------------------
+def groq_gateway(handler, **settings: Any):
+    import httpx
+
+    from case_engine.llm.gateway import LLMGateway
+
+    gw = LLMGateway(Settings(_env_file=None, llm_provider="groq", llm_api_key="test-key", llm_model="llama-3.3-70b-versatile", **settings))
+    gw._http = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+    return gw
+
+
+def groq_reply(body: dict[str, Any], format_known: bool) -> Any:
+    import httpx
+
+    content = json.dumps(sample_dict() if format_known else {"case": {"title": "The Missing Necklace", "suspects": ["A", "B"]}})
+    return httpx.Response(200, json={"choices": [{"message": {"content": content}}], "usage": {"prompt_tokens": 2500, "completion_tokens": 4000}})
+
+
+def tokens_too_many(body: dict[str, Any], limit: int = 12000) -> bool:
+    return sum(len(m["content"]) for m in body["messages"]) // 4 + body["max_tokens"] > limit
+
+
+async def generate_with(gw) -> Any:
+    gen = CaseGenerator(gw.settings, gw, Repo(Database(":memory:")))
+    return await gen.generate("a wedding", 4, lambda _s: None)
+
+
+async def test_groq_is_told_the_blueprint_format_and_asked_for_a_size_it_accepts() -> None:
+    import httpx
+
+    seen: list[dict[str, Any]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        body = json.loads(request.content)
+        seen.append(body)
+        if tokens_too_many(body):
+            return httpx.Response(413, json={"error": {"message": "Request too large for model: tokens per minute (TPM): Limit 12000"}})
+        return groq_reply(body, "OUTPUT FORMAT" in body["messages"][0]["content"])
+
+    result = await generate_with(groq_gateway(handler))
+    assert result.meta["fallback"] is None and result.meta["solved"], result.meta
+    assert len(seen) == 1 and seen[0]["max_tokens"] <= 8000 and '"broken_by"' in seen[0]["messages"][0]["content"]
+
+
+async def test_groq_request_too_large_is_retried_with_a_smaller_output() -> None:
+    import httpx
+
+    sizes: list[int] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        body = json.loads(request.content)
+        sizes.append(body["max_tokens"])
+        if tokens_too_many(body):
+            return httpx.Response(413, json={"error": {"message": "Request too large"}})
+        return groq_reply(body, True)
+
+    result = await generate_with(groq_gateway(handler, llm_casegen_max_tokens=20000))
+    assert result.meta["fallback"] is None
+    assert sizes[0] == 20000 and sizes == sorted(sizes, reverse=True) and sizes[-1] < 12000
+
+
+async def test_groq_rate_limit_waits_and_retries_the_same_model() -> None:
+    import httpx
+
+    models: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        body = json.loads(request.content)
+        models.append(body["model"])
+        if len(models) == 1:
+            return httpx.Response(429, headers={"retry-after": "0"}, json={"error": {"message": "Rate limit reached"}})
+        return groq_reply(body, True)
+
+    result = await generate_with(groq_gateway(handler))
+    assert result.meta["fallback"] is None and models == ["llama-3.3-70b-versatile"] * 2
+
+
+async def test_the_real_reason_is_reported_when_the_provider_refuses() -> None:
+    import httpx
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(401, json={"error": {"message": "Invalid API Key"}})
+
+    result = await generate_with(groq_gateway(handler))
+    assert result.meta["fallback"] == "sample"
+    assert "HTTP 401" in result.meta["reason"] and "Invalid API Key" in result.meta["reason"]
+
+
+async def test_mock_provider_says_no_key_is_set() -> None:
+    from case_engine.llm.gateway import LLMGateway
+
+    result = await generate_with(LLMGateway(Settings(_env_file=None, llm_provider="mock")))
+    assert result.meta["fallback"] == "sample" and "LLM_API_KEY" in result.meta["reason"]
+
+
 def test_generate_job_creates_a_playable_case(client) -> None:
     job = client.post("/api/cases/generate", json={"theme": "a palace wedding", "suspects": 4}).json()
     assert job["status"] == "running"

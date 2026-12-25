@@ -48,7 +48,11 @@ def route_inbound(runtime: SessionRuntime, frame: InboundFrame, kind: str) -> No
     d = frame.data
     if frame.type == "setup":
         runtime.post(Setup(kind, call_sid=str(d.get("callSid") or ""), caller=str(d.get("from") or ""),
-                           reconnect=d.get("connectionType") == "reconnect"))
+                           reconnect=d.get("connectionType") == "reconnect",
+                           acks=kind == "sim" and bool(d.get("playbackAcks"))))
+    elif frame.type == "played" and kind == "sim":
+        # Handled outside the inbox: the Show's loop may be busy, and a late ack would stall the next line.
+        runtime.show.on_played(str(d.get("item_id") or ""), str(d.get("state") or ""))
     elif frame.type == "prompt":
         text = str(d.get("voicePrompt") or "").strip()
         if text and d.get("last", True):

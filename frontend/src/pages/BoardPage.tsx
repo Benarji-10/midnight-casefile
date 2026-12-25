@@ -21,7 +21,11 @@ import { OrderDialog, type OrderPreset } from "../components/OrderDialog";
 import { HelpDialog } from "../components/HelpDialog";
 import { Modal } from "../components/Modal";
 import { Toasts } from "../components/Toasts";
+import { VoiceSyncContext, type VoiceSync } from "../components/LineText";
 import { VerdictPage } from "./VerdictPage";
+
+// Twilio's TTS takes about this long to start speaking after we send a line (matches TTS_START_S on the server).
+const PHONE_TTS_START_MS = 600;
 
 interface BoardPageProps {
   sid: string;
@@ -49,6 +53,11 @@ export function BoardPage({ sid, token, initial, health, onLeave, onNewCase }: B
 
   const cast = useMemo(() => indexCast(snap?.cast ?? []), [snap?.cast]);
   const clues = useMemo(() => Object.fromEntries((snap?.clues ?? []).map((c) => [c.id, c])), [snap?.clues]);
+  const syncMode: VoiceSync["mode"] = voice.mode === "sim" ? "sim" : voice.mode === "live" || snap?.session.call_active ? "lead" : "off";
+  const voiceSync = useMemo<VoiceSync>(
+    () => ({ mode: syncMode, speechProgress: voice.speechProgress, leadMs: PHONE_TTS_START_MS }),
+    [syncMode, voice.speechProgress]
+  );
   const thread: OfficerId = watch ?? focus;
 
   const command = useCallback(
@@ -179,6 +188,7 @@ export function BoardPage({ sid, token, initial, health, onLeave, onNewCase }: B
     (activeScene(state, "meera") ? "kabir" : "meera");
 
   return (
+    <VoiceSyncContext.Provider value={voiceSync}>
     <div className="app">
       <TopBar snap={snap} elapsed={elapsedSeconds(state, now)} link={link} voice={voice} onHelp={() => setHelpOpen(true)} onLeave={onLeave} />
 
@@ -340,5 +350,6 @@ export function BoardPage({ sid, token, initial, health, onLeave, onNewCase }: B
       </Modal>
       <Toasts toasts={toasts} onDismiss={dismiss} />
     </div>
+    </VoiceSyncContext.Provider>
   );
 }

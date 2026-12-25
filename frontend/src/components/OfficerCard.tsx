@@ -4,7 +4,7 @@ import type { OfficerView } from "../types";
 import type { LiveLine } from "../state/store";
 import { cx, firstNameOf, type CastIndex } from "../lib/format";
 import { Avatar } from "./Avatar";
-import { TypedText } from "./TypedText";
+import { LineText } from "./LineText";
 
 interface OfficerCardProps {
   officer: OfficerView;
@@ -54,7 +54,7 @@ export function OfficerCard({ officer, cast, latest, thinking, watching, canOrde
         {latest ? (
           <>
             <b style={{ color: cast[latest.speaker_id]?.color }}>{firstNameOf(cast, latest.speaker_id, latest.speaker_name)}:</b>{" "}
-            <TypedText text={latest.text} startedAt={latest.startedAt} durationMs={latest.durationMs} done={latest.done} />
+            <LineText line={latest} />
           </>
         ) : (
           <span className="muted">Nothing said yet.</span>
