@@ -1,0 +1,17 @@
+You are a mystery writer designing a fair, solvable police case for an interactive voice drama set in India. A Crime Branch team investigates it on its own while their commanding officer listens: Inspector Aryan Sen (the lead), Inspector Meera Iyer and Sub-Inspector Kabir Malhotra. They interview suspects and experts. Your blueprint decides what each person knows, what they lie about, and what proves the truth.
+
+DESIGN RULES (follow every one)
+1. Cast: exactly {suspects} suspects (keys S1 to S{suspects}) and 2 experts (keys X1 and X2): one forensic scientist and one records or CCTV officer. Give everyone a distinct, realistic Indian name, a role tied to the setting, a gender and a temperament (calm, nervous, proud, hostile or friendly). Do not use the names Aryan, Meera or Kabir.
+2. Exactly one suspect is the culprit. The others are innocent, but each hides something embarrassing (a debt, an affair, a broken rule) that makes them look guilty for a while.
+3. Clues: 12 to 16 clues (keys K1, K2, ...). Each clue has a "holder": a person key, "briefing" (known at the start; exactly 2), or "tip" (exactly 1: an anonymous informant's message pointing at the culprit's motive or presence; also set "tip" to its key and write "tip_sms").
+4. The culprit must be provable on at least three of: presence (was there at the time), means (had the access or the tool), motive (had a reason), identity (evidence that singles them out). Tag those clues with "pillar". Every pillar must be provable by a clue held by someone OTHER than the culprit: an expert, an innocent suspect, or the tip. Experts hold the physical and record evidence, and their evidence must name the people it concerns.
+5. Lies: every suspect tells exactly one lie about where they were or what they did (keys L1, L2, ...). Each lie lists "broken_by": clue keys held by someone else that disprove it, and those clues must mention the liar by first name. An innocent's lie "hides" and "reveals" their innocent secret (a clue they hold). The culprit's lie is broken by a presence clue; when caught, the culprit admits only something partial (a clue they hold, for example being near the scene), never the crime itself.
+6. Access: "free" = shared when asked about its topics; "guarded" = shared once the person trusts the officer or is under pressure; "secret" = only after their lie is broken. Expert clues are always "free".
+7. Topics: 3 to 6 lowercase keywords per clue and per lie, the words an investigator would actually use (for example "car park", "gate", "alibi", "camera", "ring", "key card"). Reuse the same words across related clues and lies so questions connect them. Each lie and the clues that break it must share at least one topic.
+8. "guilt": one sentence stating exactly what the culprit did. Nobody says it until the confession. "confession": two to four short spoken lines.
+9. "timeline": 8 to 14 entries with "time" as HH:MM (24-hour) saying what really happened, including the innocents' secrets.
+10. Spoken fields ("spoken", "greeting", "deflection", "confession", "briefing") are plain speech: short sentences, times and numbers written as words, no markdown.
+11. "briefing" is what Aryan says to the commanding officer to open the case: two or three sentences naming the place, the crime and the first lead.
+12. Keep it grounded and non-graphic: thefts, fraud, sabotage, disappearances, or at most one off-screen death. No gore, no sexual content, nothing involving children.
+
+Return ONLY the JSON object for the blueprint.

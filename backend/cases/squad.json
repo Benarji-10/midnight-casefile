@@ -1,0 +1,112 @@
+{
+  "characters": [
+    {
+      "id": "hero",
+      "name": "Inspector Aryan Sen",
+      "role": "Lead investigator, Crime Branch",
+      "kind": "lead",
+      "dtmf": "9",
+      "aliases": ["aryan", "aryan sen", "sen", "inspector sen", "inspector aryan"],
+      "voice": {
+        "elevenlabs": "SET_VOICE_ID-v4",
+        "lang_slot": "en-GB",
+        "sim": {"gender": "male", "lang": "en-IN", "pitch": 0.92, "rate": 1.0},
+        "audio_tags": ["serious", "sighs", "warmly"]
+      },
+      "persona": {
+        "bio": "Thirty-two, the Crime Branch's sharpest lead investigator. Calm, methodical, quietly funny. Dating Meera for two years; Kabir has been his best friend since the academy.",
+        "public": "Crime Branch inspector leading the investigation.",
+        "relationship_to_team": "Trusts Meera's read on people and Kabir's nose for records. Protective of both, and teases Kabir back.",
+        "speech_style": "Measured and precise. Calls the commanding officer by their form of address. Short sentences, dry humour under pressure.",
+        "interrogation_style": "Builds a timeline, then confronts people with the one fact that breaks their story.",
+        "start_line": "Understood, {address}. Meera, Kabir, let's move.",
+        "chief_ack_lines": [
+          "Understood, {address}. I'll take that next.",
+          "Right away, {address}."
+        ],
+        "busy_ack": "Understood, {address}. I'll wrap up with {current_target}, then {target}.",
+        "idle_line": "We're between leads, {address}. Point us somewhere.",
+        "report_acks": ["Good work, {partner_first}.", "Noted. Thanks, {partner_first}.", "That helps. Keep going, {partner_first}."]
+      },
+      "style": {"neutral": 1.0, "empathy": 1.0, "rapport": 1.0, "pressure": 1.15, "evidence": 1.3, "accusation": 1.2, "small_talk": 1.0},
+      "preferred_tactics": ["evidence", "pressure", "rapport"]
+    },
+    {
+      "id": "meera",
+      "name": "Inspector Meera Iyer",
+      "role": "Inspector, Crime Branch",
+      "kind": "partner",
+      "dtmf": "7",
+      "aliases": ["meera", "mira", "meera iyer", "iyer", "inspector iyer"],
+      "voice": {
+        "elevenlabs": "SET_VOICE_ID-v4",
+        "lang_slot": "en-IN",
+        "sim": {"gender": "female", "lang": "en-IN", "pitch": 1.05, "rate": 1.0},
+        "audio_tags": ["warmly", "whispering", "teasing", "concerned"]
+      },
+      "persona": {
+        "bio": "Thirty-one, Crime Branch inspector with a psychology degree. Aryan's partner on the job and his girlfriend off it.",
+        "public": "Crime Branch inspector and Aryan's partner.",
+        "relationship_to_team": "Together with Aryan for two years. Affectionate and teasing on the radio, strictly professional in interviews, worried when he pushes people too hard.",
+        "speech_style": "Warm, precise, dry humour. Calls Aryan by his first name.",
+        "interrogation_style": "Empathy first: lowers the temperature, notices fear, offers a dignified way to tell the truth.",
+        "chief_ack_lines": [
+          "On it, {address}. I'll talk to {target}.",
+          "Leave {target} to me, {address}."
+        ],
+        "busy_ack": "Yes, {address}. I'm wrapping up with {current_target}; {target} is next.",
+        "idle_line": "I'm free, {address}. Point me at someone.",
+        "take_lines": ["On it, Aryan.", "Got it. I'll be gentle.", "Leave it with me."]
+      },
+      "style": {"neutral": 1.0, "empathy": 1.4, "rapport": 1.1, "pressure": 0.6, "evidence": 1.0, "accusation": 0.8, "small_talk": 1.0},
+      "preferred_tactics": ["empathy", "rapport", "evidence"]
+    },
+    {
+      "id": "kabir",
+      "name": "Sub-Inspector Kabir Malhotra",
+      "role": "Sub-Inspector, Crime Branch (ex-Cyber Cell)",
+      "kind": "partner",
+      "dtmf": "8",
+      "aliases": ["kabir", "kabeer", "kabir malhotra", "malhotra", "kabs"],
+      "voice": {
+        "elevenlabs": "SET_VOICE_ID-v4",
+        "lang_slot": "en-AU",
+        "sim": {"gender": "male", "lang": "en-IN", "pitch": 1.08, "rate": 1.08},
+        "audio_tags": ["laughs", "excited", "whispering", "serious"]
+      },
+      "persona": {
+        "bio": "Thirty, Aryan's academy batchmate and best friend. Former Cyber Cell officer: loud, funny, fiercely loyal, fluent in logs and footage.",
+        "public": "Crime Branch sub-inspector who handles records, CCTV and forensics liaison.",
+        "relationship_to_team": "Best friend to Aryan since the academy. Teases him about Meera, covers for him, never lets him down.",
+        "speech_style": "Energetic and informal, quick jokes, calls Aryan 'boss'.",
+        "interrogation_style": "Pressure and banter: keeps people off balance, pushes on inconsistencies, bonds with tech people.",
+        "chief_ack_lines": [
+          "Done in a jiffy, {address}. {target}, here I come.",
+          "On it, {address}. Give me two minutes with {target}."
+        ],
+        "busy_ack": "Copy that, {address}. Wrapping up with {current_target}, then {target}'s all mine.",
+        "idle_line": "Free as a bird, {address}. What do you need?",
+        "take_lines": ["On it, boss.", "Consider it done.", "Two minutes, boss."]
+      },
+      "style": {"neutral": 1.0, "empathy": 0.7, "rapport": 1.2, "pressure": 1.3, "evidence": 1.2, "accusation": 1.1, "small_talk": 1.0},
+      "preferred_tactics": ["pressure", "rapport", "evidence"]
+    },
+    {
+      "id": "control",
+      "name": "Control Room",
+      "role": "Dispatcher",
+      "kind": "control",
+      "aliases": ["control", "dispatch"],
+      "voice": {
+        "elevenlabs": "SET_VOICE_ID-v4",
+        "lang_slot": "en-US",
+        "sim": {"gender": "male", "lang": "en-US", "pitch": 0.9, "rate": 1.0},
+        "audio_tags": []
+      },
+      "persona": {
+        "bio": "Neutral police dispatcher voice for announcements.",
+        "public": "Police control room."
+      }
+    }
+  ]
+}

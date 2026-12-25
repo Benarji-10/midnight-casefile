@@ -1,0 +1,207 @@
+import { useEffect, useState, type CSSProperties } from "react";
+import { ChevronDown, ChevronRight, Headphones, Radio } from "lucide-react";
+import type { ClueView, OfficerId } from "../types";
+import type { LiveLine, LiveScene } from "../state/store";
+import { useStickToBottom } from "../state/useStickToBottom";
+import { clockTime, colorOf, cx, firstNameOf, humanize, nameOf, SCENE_LABELS, type CastIndex } from "../lib/format";
+import { Avatar } from "./Avatar";
+import { TypedText } from "./TypedText";
+
+const OFFICERS = new Set(["hero", "meera", "kabir"]);
+const VISIBLE_SCENES = 8;
+
+const KIND_BADGES: Record<string, string> = {
+  whisper: "radio to Aryan",
+  aside: "to you",
+  report: "report",
+  confession: "confession",
+  accusation: "accusation",
+  denial: "denial",
+};
+
+export function LineRow({ line, cast, clues, voiceOn = false }: { line: LiveLine; cast: CastIndex; clues: Record<string, ClueView>; voiceOn?: boolean }) {
+  const color = colorOf(cast, line.speaker_id);
+  const name = nameOf(cast, line.speaker_id, line.speaker_name);
+  if (line.kind === "narration") {
+    return (
+      <div className="line line-narration">
+        <TypedText text={line.text} startedAt={line.startedAt} durationMs={line.durationMs} done={line.done} />
+      </div>
+    );
+  }
+  const ours = OFFICERS.has(line.speaker_id);
+  const badge = KIND_BADGES[line.kind];
+  const refs = line.refs.filter((r) => clues[r]);
+  const style = { "--c": color } as CSSProperties;
+  return (
+    <div className={cx("line", ours ? "line-ours" : "line-them", `line-${line.kind}`, !line.done && "line-live")} style={style}>
+      <Avatar name={name} color={color} size={30} speaking={!line.done} />
+      <div className="line-body">
+        <div className="line-meta">
+          <b style={{ color }}>{firstNameOf(cast, line.speaker_id, line.speaker_name)}</b>
+          {badge && <span className="tag">{badge}</span>}
+          {line.tactic && line.tactic !== "neutral" && ours && <span className="tag tag-tactic">{humanize(line.tactic)}</span>}
+          {line.emotion && !ours && <span className="tag tag-emotion">{line.emotion}</span>}
+          {!line.done && line.audible && voiceOn && <Headphones size={12} className="line-audible" aria-label="on your headset" />}
+        </div>
+        <p className="line-text">
+          <TypedText text={line.text} startedAt={line.startedAt} durationMs={line.durationMs} done={line.done} />
+        </p>
+        {line.done && refs.length > 0 && (
+          <div className="line-refs">
+            {refs.map((r) => (
+              <span key={r} className={cx("ref-chip", clues[r].kind === "claim" && "ref-claim")} title={clues[r].text}>
+                {clues[r].kind === "claim" ? "statement" : "clue"}: {clues[r].title}
+              </span>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export function ThinkingRow({ speaker, cast }: { speaker: string; cast: CastIndex }) {
+  return (
+    <div className="line line-thinking">
+      <Avatar name={nameOf(cast, speaker)} color={colorOf(cast, speaker)} size={30} dim />
+      <span className="thinking-bubble" aria-label={`${firstNameOf(cast, speaker)} is thinking`}>
+        <i />
+        <i />
+        <i />
+      </span>
+    </div>
+  );
+}
+
+function SceneCard({
+  scene,
+  cast,
+  clues,
+  thinking,
+  openByDefault,
+  voiceOn,
+}: {
+  scene: LiveScene;
+  cast: CastIndex;
+  clues: Record<string, ClueView>;
+  thinking: string | null;
+  openByDefault: boolean;
+  voiceOn: boolean;
+}) {
+  const live = scene.status === "active";
+  const [open, setOpen] = useState(openByDefault);
+  useEffect(() => {
+    if (openByDefault) setOpen(true);
+  }, [openByDefault]);
+  const others = scene.participants.filter((p) => !OFFICERS.has(p) && p !== "control");
+  const accent = colorOf(cast, others[0] ?? scene.thread_id);
+  return (
+    <article className={cx("scene", live && "scene-live", `scene-${scene.kind}`)} style={{ "--c": accent } as CSSProperties}>
+      <button type="button" className="scene-head" onClick={() => setOpen((v) => !v)} aria-expanded={open}>
+        {open ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
+        <span className="scene-kind">{SCENE_LABELS[scene.kind] ?? scene.kind}</span>
+        <span className="scene-title">{scene.title || scene.participant_names.join(", ")}</span>
+        <span className="scene-cast">
+          {scene.participants
+            .filter((p) => p !== "control")
+            .map((p) => (
+              <Avatar key={p} name={nameOf(cast, p)} color={colorOf(cast, p)} size={20} />
+            ))}
+        </span>
+        {live ? <span className="live-pill">live</span> : <span className="scene-time">{clockTime(scene.ended_at ?? scene.started_at)}</span>}
+      </button>
+      {open ? (
+        <div className="scene-lines">
+          {scene.lines.map((l) => (
+            <LineRow key={l.id} line={l} cast={cast} clues={clues} voiceOn={voiceOn} />
+          ))}
+          {live && thinking && <ThinkingRow speaker={thinking} cast={cast} />}
+          {!live && scene.summary && <p className="scene-summary">Turned up: {scene.summary}</p>}
+        </div>
+      ) : (
+        <p className="scene-summary scene-summary-closed">
+          {scene.summary ? `Turned up: ${scene.summary}` : `${scene.lines.length} lines`}
+        </p>
+      )}
+    </article>
+  );
+}
+
+interface StagePanelProps {
+  thread: OfficerId;
+  scenes: LiveScene[];
+  cast: CastIndex;
+  clues: Record<string, ClueView>;
+  thinking: string | null;
+  focus: OfficerId;
+  phase: string;
+  voiceOn: boolean;
+  onListen: (officer: OfficerId) => void;
+}
+
+export function StagePanel({ thread, scenes, cast, clues, thinking, focus, phase, voiceOn, onListen }: StagePanelProps) {
+  const [showAll, setShowAll] = useState(false);
+  const scrollRef = useStickToBottom<HTMLDivElement>(thread);
+  useEffect(() => setShowAll(false), [thread]);
+  const hidden = showAll ? 0 : Math.max(0, scenes.length - VISIBLE_SCENES);
+  const visible = scenes.slice(hidden);
+  const lastClosed = [...visible].reverse().find((s) => s.status !== "active")?.id;
+  const listening = focus === thread;
+  const name = firstNameOf(cast, thread);
+  const hasActive = scenes.some((s) => s.status === "active");
+
+  return (
+    <section className="stage" aria-label={`${name}'s investigation`}>
+      <header className="stage-head">
+        <div className="stage-title">
+          <Avatar name={nameOf(cast, thread)} color={colorOf(cast, thread)} size={28} />
+          <div>
+            <h2>{name}'s line</h2>
+            <p>
+              {listening
+                ? voiceOn
+                  ? "You're listening to this line."
+                  : "Your headset is on this line. Turn voices on to hear it."
+                : "You're watching. Voices here stay off your headset."}
+            </p>
+          </div>
+        </div>
+        {listening ? (
+          <span className="listening-pill">
+            <Headphones size={14} /> Listening
+          </span>
+        ) : (
+          <button type="button" className="btn btn-small" onClick={() => onListen(thread)} disabled={phase === "ended"}>
+            <Headphones size={14} /> Listen to {name}
+          </button>
+        )}
+      </header>
+      <div className="stage-scroll" ref={scrollRef}>
+        {hidden > 0 && (
+          <button type="button" className="btn btn-ghost btn-block" onClick={() => setShowAll(true)}>
+            Show {hidden} earlier scene{hidden === 1 ? "" : "s"}
+          </button>
+        )}
+        {visible.length === 0 && (
+          <div className="stage-empty">
+            <Radio size={28} />
+            <p>{phase === "briefing" ? "The squad is waiting for your word." : `${name} is between leads.`}</p>
+          </div>
+        )}
+        {visible.map((scene) => (
+          <SceneCard
+            key={scene.id}
+            scene={scene}
+            cast={cast}
+            clues={clues}
+            thinking={scene.status === "active" ? thinking : null}
+            openByDefault={scene.status === "active" || scene.id === lastClosed}
+            voiceOn={voiceOn}
+          />
+        ))}
+        {!hasActive && thinking && <ThinkingRow speaker={thinking} cast={cast} />}
+      </div>
+    </section>
+  );
+}

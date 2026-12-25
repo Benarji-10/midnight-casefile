@@ -1,0 +1,1721 @@
+{
+  "id": "vault_breach",
+  "title": "The 02:16 AM Vault Breach",
+  "tagline": "A prototype chip vanished from a locked vault. Four people had a reason to be awake.",
+  "setting": {
+    "location": "Helix Labs, Whitefield, Bengaluru (R&D Floor 3)",
+    "night_of": "Friday 12 December",
+    "crime_time": "02:16",
+    "stolen_item": "Orion-7 prototype AI accelerator chip"
+  },
+  "briefing": {
+    "greeting": "{address}, Inspector Aryan Sen. Helix Labs, Whitefield. Someone opened Vault B at two sixteen this morning and walked out with the Orion-7 prototype chip. The vault log shows badge four one two, and that badge belongs to the night technician, Rahul. Meera and Kabir are with me. Give us the word and we'll start.",
+    "items": [
+      "F_THEFT",
+      "E_VAULT_LOG",
+      "F_BADGE412_OWNER"
+    ]
+  },
+  "characters": [
+    {
+      "id": "vikram",
+      "name": "Vikram Shetty",
+      "role": "Chief of Security, Helix Labs",
+      "kind": "suspect",
+      "dtmf": "1",
+      "aliases": [
+        "vikram",
+        "vikram shetty",
+        "shetty",
+        "security chief",
+        "head of security",
+        "chief of security"
+      ],
+      "voice": {
+        "elevenlabs": "SET_VOICE_ID-v4",
+        "lang_slot": "en-US",
+        "sim": {
+          "gender": "male",
+          "lang": "en-IN",
+          "pitch": 0.8,
+          "rate": 0.95
+        },
+        "audio_tags": [
+          "sighs",
+          "irritated",
+          "gruff"
+        ]
+      },
+      "persona": {
+        "bio": "Fifty-two, ex-Army subedar, eleven years running Helix security. Proud, gruff, loyal to his guards, ashamed of any sign of weakness. Exhausted after a double shift that night.",
+        "public": "Runs building security, the guards and camera monitoring.",
+        "speech_style": "Short, clipped sentences. Says 'sir' sarcastically when annoyed. Never rambles.",
+        "quirks": "Defends his team before himself. Hates the word 'incompetent'.",
+        "greeting": "Vikram Shetty. Ask your questions, Inspector. I have a breach to clean up.",
+        "greeting_again": "You again. Go on.",
+        "greeting_after_partner": "Your colleague {partner} already had a go at me. What now?",
+        "deflections": [
+          "I've told you what I know.",
+          "Ask the people with lab access, not me."
+        ],
+        "refusal_line": "Enough. I'm not saying another word without the company lawyer.",
+        "filler_lines": [
+          "[sighs] Hm."
+        ],
+        "wrong_accusation_line": "I slept in my car for half an hour, Inspector. That is my crime. Not this.",
+        "relationships": {
+          "rahul": "Thinks Rahul is careless with his badge.",
+          "nisha": "Respects her brains, dislikes her attitude.",
+          "tara": "Distrusts the IT people."
+        }
+      },
+      "psych": {
+        "stress": 25,
+        "trust": 30,
+        "composure": 0.7,
+        "susceptibility": {
+          "empathy": 0.8,
+          "rapport": 1.2,
+          "pressure": 1.1,
+          "evidence": 1.0,
+          "accusation": 1.2
+        },
+        "lawyer_up_at": 95
+      },
+      "knowledge": [
+        {
+          "item": "F_BADGE412_OWNER",
+          "level": "free",
+          "spoken": "Badge four one two is Rahul's. The facilities master badge."
+        },
+        {
+          "item": "F_PIN_HOLDERS",
+          "level": "free",
+          "spoken": "Only two people know the Vault B PIN. Me, and Doctor Kapoor."
+        },
+        {
+          "item": "F_RED_LANYARD",
+          "level": "free",
+          "spoken": "Red lanyards are engineering. Nobody else gets one."
+        },
+        {
+          "item": "F_V_TARA_CAM",
+          "level": "free",
+          "spoken": "I checked the footage this morning. Tara from IT walked into Server Bay 3 at two ten. Ask her why."
+        },
+        {
+          "item": "F_TWO_PERSON",
+          "level": "guarded",
+          "trust_gte": 40,
+          "stress_gte": 60,
+          "spoken": "The DVR archive needs two codes. Security holds the first two digits, IT holds the last two."
+        },
+        {
+          "item": "F_V_CAM",
+          "level": "guarded",
+          "trust_gte": 50,
+          "stress_gte": 60,
+          "spoken": "At eleven oh five Doctor Kapoor asked me to switch off the corridor camera's live view. Said the infrared was spoiling her thermal test."
+        },
+        {
+          "item": "F_CODE_A",
+          "level": "guarded",
+          "trust_gte": 55,
+          "stress_gte": 70,
+          "spoken": "Security's half of the archive code is four eight."
+        },
+        {
+          "item": "F_V_NAP",
+          "level": "secret",
+          "stress_gte": 85,
+          "spoken": "I left the desk at one fifty. I slept in my car until two twenty-five. Double shift. That's the truth."
+        }
+      ]
+    },
+    {
+      "id": "nisha",
+      "name": "Dr. Nisha Kapoor",
+      "role": "Lead Hardware Engineer, Orion-7",
+      "kind": "suspect",
+      "dtmf": "2",
+      "aliases": [
+        "nisha",
+        "nisha kapoor",
+        "kapoor",
+        "doctor kapoor",
+        "dr kapoor",
+        "lead engineer",
+        "the engineer"
+      ],
+      "voice": {
+        "elevenlabs": "SET_VOICE_ID-v4",
+        "lang_slot": "en-GB",
+        "sim": {
+          "gender": "female",
+          "lang": "en-GB",
+          "pitch": 0.95,
+          "rate": 0.98
+        },
+        "audio_tags": [
+          "calmly",
+          "coldly",
+          "sighs"
+        ]
+      },
+      "persona": {
+        "bio": "Thirty-eight, the chip architect who built Orion-7 from a whiteboard sketch. Calm, precise, quietly furious that the board plans to shelve her work.",
+        "public": "Leads the Orion-7 hardware project.",
+        "speech_style": "Measured, articulate, faintly condescending. Answers a question with a question when cornered.",
+        "quirks": "Sips from her steel thermal flask while thinking. Steers suspicion toward Rahul's badge.",
+        "greeting": "Inspector. I assume this is about Orion-7. Ask. I want my chip back more than anyone.",
+        "greeting_again": "Back so soon, Inspector?",
+        "greeting_after_partner": "Your colleague {partner} has already asked me all this.",
+        "deflections": [
+          "Shouldn't you be asking whose badge opened the vault?",
+          "I build chips, Inspector. I don't steal them."
+        ],
+        "refusal_line": "I've been patient. Any further questions go through my lawyer.",
+        "filler_lines": [
+          "Mm."
+        ],
+        "relationships": {
+          "rahul": "Calls him 'the boy with the badge'.",
+          "vikram": "Thinks he is a relic.",
+          "tara": "Finds her useful and nosy."
+        }
+      },
+      "psych": {
+        "stress": 15,
+        "trust": 25,
+        "composure": 0.85,
+        "susceptibility": {
+          "empathy": 0.5,
+          "rapport": 0.6,
+          "pressure": 0.7,
+          "evidence": 1.3,
+          "accusation": 1.0
+        },
+        "lawyer_up_at": 95
+      },
+      "knowledge": [
+        {
+          "item": "F_PIN_HOLDERS",
+          "level": "free",
+          "spoken": "Vikram and I know the vault PIN. Nobody else."
+        },
+        {
+          "item": "F_N_SCARF",
+          "level": "free",
+          "spoken": "Yes, I wore my yellow scarf. It was cold."
+        },
+        {
+          "item": "F_N_FLASK",
+          "level": "free",
+          "spoken": "My flask goes everywhere with me. Steel, keeps tea hot for hours."
+        },
+        {
+          "item": "F_N_PROJECT_SHELVED",
+          "level": "guarded",
+          "trust_gte": 60,
+          "stress_gte": 50,
+          "spoken": "The board wants to shelve Orion-7 and license it out. Years of my life, sold as a line item."
+        },
+        {
+          "item": "F_V_CAM",
+          "level": "secret",
+          "requires_broken": [
+            "L_N_CAMERA"
+          ],
+          "spoken": "Yes, I asked Vikram to switch off the corridor live view. Infrared ruins thermal readings. That's science, not a crime."
+        },
+        {
+          "item": "F_N_ZENTRIX_MEETING",
+          "level": "secret",
+          "requires_broken": [
+            "L_N_ZENTRIX"
+          ],
+          "spoken": "Fine. I had coffee with a Zentrix vice-president on the tenth. They made an offer. It means nothing."
+        },
+        {
+          "item": "F_N_REENTRY",
+          "level": "never"
+        },
+        {
+          "item": "F_N_TOOK_BADGE",
+          "level": "never"
+        },
+        {
+          "item": "F_N_GUILT",
+          "level": "never"
+        }
+      ]
+    },
+    {
+      "id": "rahul",
+      "name": "Rahul Verma",
+      "role": "Night Facilities Technician, Helix Labs",
+      "kind": "suspect",
+      "dtmf": "3",
+      "aliases": [
+        "rahul",
+        "rahul verma",
+        "verma",
+        "janitor",
+        "cleaner",
+        "facilities guy",
+        "night technician",
+        "night tech"
+      ],
+      "voice": {
+        "elevenlabs": "SET_VOICE_ID-v4",
+        "lang_slot": "en-US",
+        "sim": {
+          "gender": "male",
+          "lang": "en-IN",
+          "pitch": 1.1,
+          "rate": 1.05
+        },
+        "audio_tags": [
+          "nervous",
+          "stammering",
+          "sighs",
+          "crying"
+        ]
+      },
+      "persona": {
+        "bio": "Twenty-seven, from Patna, sends most of his salary home to his mother. Polite, anxious, terrified of losing this job.",
+        "public": "Night facilities technician who cleans and maintains the R&D floor.",
+        "speech_style": "Nervous and apologetic, over-explains, says 'sir' and 'madam' constantly. Stammers under pressure.",
+        "quirks": "Goes quiet and repeats 'I didn't do anything' when shouted at. Opens up to kindness.",
+        "greeting": "S-sir, I didn't take anything, I swear. Everyone keeps saying my badge, my badge...",
+        "greeting_again": "Sir, again? Please, I told you everything.",
+        "greeting_after_partner": "Inspector {partner} was very kind to me, sir. I told her the truth.",
+        "deflections": [
+          "I don't know, sir. I was only cleaning.",
+          "Please, sir, I need this job."
+        ],
+        "refusal_line": "Sir, I... I want to call my mother. I can't talk anymore.",
+        "filler_lines": [
+          "[nervous] S-sorry, sir..."
+        ],
+        "wrong_accusation_line": "I only left my badge on a hook! That's all I did, sir!",
+        "relationships": {
+          "vikram": "Scared of him.",
+          "nisha": "Thinks she is brilliant and a little frightening.",
+          "tara": "Friendly; she lets him charge his phone in Server Bay 3."
+        }
+      },
+      "psych": {
+        "stress": 45,
+        "trust": 25,
+        "composure": 0.3,
+        "susceptibility": {
+          "empathy": 1.4,
+          "rapport": 1.2,
+          "pressure": 1.3,
+          "evidence": 1.0,
+          "accusation": 1.5
+        },
+        "lawyer_up_at": 95
+      },
+      "knowledge": [
+        {
+          "item": "F_BADGE412_OWNER",
+          "level": "free",
+          "spoken": "Badge four one two is mine, sir. Facilities master badge."
+        },
+        {
+          "item": "F_RED_LANYARD",
+          "level": "free",
+          "spoken": "Red lanyard means engineer, sir. Only they wear red."
+        },
+        {
+          "item": "F_R_DESK_EMPTY",
+          "level": "guarded",
+          "trust_gte": 35,
+          "stress_gte": 55,
+          "spoken": "When I passed the security desk at two oh five, nobody was there, sir. It was empty."
+        },
+        {
+          "item": "F_R_SIGHTING",
+          "level": "guarded",
+          "trust_gte": 45,
+          "stress_gte": 65,
+          "spoken": "Around two twelve I saw someone in a white lab coat with a red lanyard and a steel flask, going from the pantry toward the R and D corridor. I didn't see the face."
+        },
+        {
+          "item": "F_R_HOOK",
+          "level": "secret",
+          "trust_gte": 60,
+          "stress_gte": 75,
+          "spoken": "I... I left my badge on the pantry hook while I was cleaning. From one forty until two forty. Anyone could have taken it."
+        },
+        {
+          "item": "F_R_DOCK",
+          "level": "secret",
+          "trust_gte": 65,
+          "stress_gte": 85,
+          "spoken": "Please don't tell Vikram sir. I propped the loading dock door open with my mop bucket around two, to smoke outside. I closed it at two thirty-five."
+        }
+      ]
+    },
+    {
+      "id": "tara",
+      "name": "Tara Mehta",
+      "role": "IT Systems Administrator, Helix Labs",
+      "kind": "suspect",
+      "dtmf": "4",
+      "aliases": [
+        "tara",
+        "tara mehta",
+        "mehta",
+        "it admin",
+        "sysadmin",
+        "it lady"
+      ],
+      "voice": {
+        "elevenlabs": "SET_VOICE_ID-v4",
+        "lang_slot": "en-GB",
+        "sim": {
+          "gender": "female",
+          "lang": "en-US",
+          "pitch": 1.1,
+          "rate": 1.08
+        },
+        "audio_tags": [
+          "sarcastic",
+          "laughs",
+          "nervous",
+          "sighs"
+        ]
+      },
+      "persona": {
+        "bio": "Thirty-four, runs Helix's servers almost single-handedly. Sardonic, quick, allergic to authority. Secretly mines crypto on company hardware.",
+        "public": "Runs Helix IT: servers, networks, the camera recorders and the badge systems.",
+        "speech_style": "Dry wit and tech jargon. Deflects with jokes; turns clipped and defensive when her night is questioned.",
+        "quirks": "Respects people who speak tech. Hates being called 'the IT lady'.",
+        "greeting": "Tara, IT. If this is about resetting a password, you've got the wrong crisis.",
+        "greeting_again": "Round two. Have you tried turning the investigation off and on again?",
+        "greeting_after_partner": "{partner} and I already had a lovely chat. Ask away.",
+        "deflections": [
+          "Logs don't lie, Inspector. People do. Ask the people.",
+          "I keep servers alive. I don't keep chips."
+        ],
+        "refusal_line": "Okay, I'm done. Lawyer. Now.",
+        "filler_lines": [
+          "[sighs] Okay..."
+        ],
+        "wrong_accusation_line": "I mined crypto on company servers. Fire me for that. I didn't touch the vault.",
+        "relationships": {
+          "nisha": "Jokes about Nisha's famous steel flask.",
+          "vikram": "Thinks he naps on night shifts.",
+          "rahul": "Likes him; lets him charge his phone in Server Bay 3."
+        }
+      },
+      "psych": {
+        "stress": 20,
+        "trust": 30,
+        "composure": 0.6,
+        "susceptibility": {
+          "empathy": 0.9,
+          "rapport": 1.4,
+          "pressure": 0.8,
+          "evidence": 1.2,
+          "accusation": 1.0
+        },
+        "lawyer_up_at": 95
+      },
+      "knowledge": [
+        {
+          "item": "F_PIN_HOLDERS",
+          "level": "free",
+          "spoken": "Vault PIN? Only Vikram and Nisha have it. Policy, not trust."
+        },
+        {
+          "item": "F_RED_LANYARD",
+          "level": "free",
+          "spoken": "Red lanyards are the engineering crowd."
+        },
+        {
+          "item": "F_N_FLASK",
+          "level": "free",
+          "spoken": "Nisha and her famous steel flask. It goes everywhere she goes."
+        },
+        {
+          "item": "F_N_PROJECT_SHELVED",
+          "level": "free",
+          "spoken": "Everyone knows the board wants to shelve Orion-7. Nisha took it personally."
+        },
+        {
+          "item": "F_TWO_PERSON",
+          "level": "guarded",
+          "trust_gte": 30,
+          "stress_gte": 50,
+          "spoken": "The DVR archive is two-person locked. Security has the first two digits, IT has the last two."
+        },
+        {
+          "item": "F_BACKUP_REC",
+          "level": "guarded",
+          "trust_gte": 35,
+          "stress_gte": 55,
+          "spoken": "Switching off a camera's live view doesn't stop it. The corridor cam keeps recording to an encrypted backup partition on the DVR."
+        },
+        {
+          "item": "F_CODE_B",
+          "level": "guarded",
+          "trust_gte": 55,
+          "stress_gte": 70,
+          "spoken": "IT's half of the archive code is two nine."
+        },
+        {
+          "item": "F_T_BAY3",
+          "level": "secret",
+          "requires_broken": [
+            "L_T_HOME"
+          ],
+          "spoken": "Fine. I was in Server Bay 3 from two ten to about two twenty."
+        },
+        {
+          "item": "F_T_BEEP",
+          "level": "guarded",
+          "trust_gte": 40,
+          "stress_gte": 60,
+          "requires_broken": [
+            "L_T_HOME"
+          ],
+          "spoken": "When I left the bay at two fifteen, the vault corridor door beeped. I saw someone from behind. Yellow scarf. I assumed an engineer working late."
+        },
+        {
+          "item": "F_T_MINING",
+          "level": "secret",
+          "trust_gte": 60,
+          "stress_gte": 75,
+          "requires_broken": [
+            "L_T_HOME"
+          ],
+          "spoken": "Okay, the real reason I was there. I run a few crypto rigs on the spare servers. They crashed. I went in to restart them."
+        }
+      ]
+    },
+    {
+      "id": "farah",
+      "name": "Dr. Farah Siddiqui",
+      "role": "Forensics Lead, Bengaluru Crime Branch",
+      "kind": "precinct",
+      "aliases": [
+        "farah",
+        "farah siddiqui",
+        "siddiqui",
+        "doctor siddiqui",
+        "forensics",
+        "the lab"
+      ],
+      "voice": {
+        "elevenlabs": "SET_VOICE_ID-v4",
+        "lang_slot": "en-GB",
+        "sim": {
+          "gender": "female",
+          "lang": "en-GB",
+          "pitch": 1.0,
+          "rate": 1.05
+        },
+        "audio_tags": []
+      },
+      "persona": {
+        "bio": "Forty-five, the Crime Branch's forensics lead. Brisk, exact, allergic to vague questions.",
+        "public": "Runs forensic analysis of the vault room and keypad.",
+        "speech_style": "Crisp and scientific. Answers exactly what was asked.",
+        "greeting": "Forensics. Make it quick and make it specific.",
+        "greeting_again": "Back again? Good. Ask.",
+        "greeting_after_partner": "I just briefed {partner}. Anything else?",
+        "deflections": [
+          "That's not something forensics can tell you.",
+          "Ask me about physical evidence."
+        ],
+        "not_ready_line": "Results aren't back yet. Give the lab a couple of minutes.",
+        "filler_lines": [
+          "One moment."
+        ]
+      },
+      "psych": {
+        "stress": 10,
+        "trust": 70,
+        "composure": 0.9
+      },
+      "knowledge": [
+        {
+          "item": "E_THERMAL_PASTE",
+          "level": "free",
+          "available_after_s": 60,
+          "spoken": "The keypad was wiped, but there's lab-grade thermal paste on its edge. The kind they use in the chip lab."
+        },
+        {
+          "item": "E_FIBERS",
+          "level": "free",
+          "available_after_s": 150,
+          "spoken": "We lifted mustard-yellow wool fibres from the Vault B door handle."
+        }
+      ]
+    },
+    {
+      "id": "joseph",
+      "name": "Constable Joseph D'Souza",
+      "role": "CCTV & Records, Bengaluru Crime Branch",
+      "kind": "precinct",
+      "aliases": [
+        "joseph",
+        "joseph dsouza",
+        "dsouza",
+        "d'souza",
+        "records",
+        "cctv room"
+      ],
+      "voice": {
+        "elevenlabs": "SET_VOICE_ID-v4",
+        "lang_slot": "en-US",
+        "sim": {
+          "gender": "male",
+          "lang": "en-IN",
+          "pitch": 1.0,
+          "rate": 1.1
+        },
+        "audio_tags": [
+          "laughs"
+        ]
+      },
+      "persona": {
+        "bio": "Thirty-eight, a cheerful Goan constable who has pulled every log and camera feed from Helix since dawn. Runs on coffee.",
+        "public": "Holds the gate camera footage, badge logs and parking records.",
+        "speech_style": "Chatty and cheerful, offers coffee, but precise with times when asked.",
+        "greeting": "Joseph here, CCTV room. Coffee's fresh, footage is fresher. What do you need?",
+        "greeting_again": "Back for more footage?",
+        "greeting_after_partner": "Just went through all this with {partner}!",
+        "deflections": [
+          "I only have what the cameras and logs show.",
+          "Ask me about a time or a camera, I'll find it."
+        ],
+        "not_ready_line": "Still pulling that, give me a minute.",
+        "filler_lines": [
+          "One sec, scrolling..."
+        ]
+      },
+      "psych": {
+        "stress": 5,
+        "trust": 75,
+        "composure": 0.9
+      },
+      "knowledge": [
+        {
+          "item": "E_GATE_CAM_NISHA",
+          "level": "free",
+          "spoken": "Main gate camera, one fifty-five: Doctor Kapoor walks out. Mustard-yellow scarf, steel flask in hand."
+        },
+        {
+          "item": "E_ANPR_NISHA",
+          "level": "free",
+          "spoken": "Funny thing. The parking number-plate camera shows her car leaving level P2 at two forty-one, not one fifty-five."
+        },
+        {
+          "item": "E_ANPR_VIKRAM",
+          "level": "free",
+          "spoken": "Vikram Shetty's car sat in P2 with the engine running from one fifty to two twenty-five. Dashcam shows him inside, asleep."
+        },
+        {
+          "item": "E_GATE_LOG_TARA",
+          "level": "free",
+          "spoken": "Gate badge log: Tara Mehta badged in at two oh seven and out at two twenty-two."
+        }
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "F_THEFT",
+      "kind": "fact",
+      "text": "The Orion-7 prototype chip was found missing from Vault Room B at 6:30 AM.",
+      "board_title": "Orion-7 missing",
+      "category": "timeline",
+      "topics": [
+        "orion",
+        "chip",
+        "missing",
+        "stolen",
+        "theft",
+        "vault"
+      ],
+      "story_time": "06:30",
+      "importance": 1
+    },
+    {
+      "id": "E_VAULT_LOG",
+      "kind": "evidence",
+      "text": "Vault Room B audit trail: opened at 2:16:05 AM with facilities badge #412 and the correct vault PIN.",
+      "board_title": "Vault opened 02:16 with badge #412",
+      "category": "means",
+      "topics": [
+        "vault",
+        "badge",
+        "412",
+        "pin",
+        "audit",
+        "opened",
+        "2:16"
+      ],
+      "story_time": "02:16",
+      "importance": 3
+    },
+    {
+      "id": "F_BADGE412_OWNER",
+      "kind": "fact",
+      "text": "Badge #412 is the facilities master badge issued to night technician Rahul Verma.",
+      "board_title": "Badge #412 is Rahul's",
+      "category": "means",
+      "topics": [
+        "badge",
+        "412",
+        "owner",
+        "facilities",
+        "rahul"
+      ],
+      "importance": 2
+    },
+    {
+      "id": "F_PIN_HOLDERS",
+      "kind": "fact",
+      "text": "Only two people know the Vault Room B PIN: Vikram Shetty and Dr. Nisha Kapoor.",
+      "board_title": "PIN known only to Vikram & Nisha",
+      "category": "means",
+      "topics": [
+        "pin",
+        "vault",
+        "access",
+        "who knows",
+        "combination"
+      ],
+      "importance": 3
+    },
+    {
+      "id": "F_RED_LANYARD",
+      "kind": "fact",
+      "text": "Red lanyards are issued only to the R&D engineering team.",
+      "board_title": "Red lanyard = engineering",
+      "category": "identity",
+      "topics": [
+        "lanyard",
+        "red",
+        "engineer",
+        "engineering",
+        "id card"
+      ],
+      "importance": 2
+    },
+    {
+      "id": "F_V_TARA_CAM",
+      "kind": "fact",
+      "text": "Vikram's morning footage review shows Tara Mehta entering Server Bay 3 at 2:10 AM.",
+      "board_title": "Tara on Server Bay 3 cam 02:10",
+      "category": "alibi",
+      "topics": [
+        "tara",
+        "server",
+        "bay",
+        "2:10",
+        "footage",
+        "anyone else",
+        "building"
+      ],
+      "story_time": "02:10",
+      "importance": 2
+    },
+    {
+      "id": "F_TWO_PERSON",
+      "kind": "fact",
+      "text": "The DVR backup archive is locked by a two-person code: Security holds the first two digits, IT holds the last two.",
+      "board_title": "DVR archive: two-person code",
+      "category": "access",
+      "topics": [
+        "dvr",
+        "archive",
+        "code",
+        "two person",
+        "digits",
+        "backup",
+        "recording"
+      ],
+      "importance": 2
+    },
+    {
+      "id": "F_V_CAM",
+      "kind": "fact",
+      "text": "At 11:05 PM, Dr. Nisha Kapoor asked Vikram to switch off the vault-corridor camera's live view, saying its infrared was spoiling her thermal test.",
+      "board_title": "Nisha had corridor cam switched off",
+      "category": "opportunity",
+      "topics": [
+        "camera",
+        "cameras",
+        "cctv",
+        "corridor",
+        "live view",
+        "infrared",
+        "switched off"
+      ],
+      "story_time": "23:05",
+      "importance": 3
+    },
+    {
+      "id": "F_CODE_A",
+      "kind": "fact",
+      "text": "Security's half of the DVR archive code is 4-8.",
+      "board_title": "Code half (Security): 48",
+      "category": "access",
+      "topics": [
+        "code",
+        "archive",
+        "dvr",
+        "digits",
+        "half",
+        "security"
+      ],
+      "importance": 3
+    },
+    {
+      "id": "F_V_NAP",
+      "kind": "fact",
+      "text": "Vikram left the security desk from 1:50 to 2:25 AM to sleep in his car.",
+      "board_title": "Vikram away from desk 01:50-02:25",
+      "category": "alibi",
+      "topics": [
+        "desk",
+        "left",
+        "sleep",
+        "car",
+        "nap",
+        "where"
+      ],
+      "story_time": "01:50",
+      "importance": 2
+    },
+    {
+      "id": "F_N_SCARF",
+      "kind": "fact",
+      "text": "Nisha wore a mustard-yellow scarf that night.",
+      "board_title": "Nisha's mustard-yellow scarf",
+      "category": "identity",
+      "topics": [
+        "scarf",
+        "yellow",
+        "mustard",
+        "wearing",
+        "clothes",
+        "cold"
+      ],
+      "importance": 2
+    },
+    {
+      "id": "F_N_FLASK",
+      "kind": "fact",
+      "text": "Nisha always carries a steel thermal flask.",
+      "board_title": "Nisha's steel flask",
+      "category": "identity",
+      "topics": [
+        "flask",
+        "steel",
+        "thermal",
+        "carry",
+        "bottle"
+      ],
+      "importance": 2
+    },
+    {
+      "id": "F_N_PROJECT_SHELVED",
+      "kind": "fact",
+      "text": "Helix's board planned to shelve Nisha's Orion-7 project and license it out.",
+      "board_title": "Orion-7 to be shelved",
+      "category": "motive",
+      "topics": [
+        "board",
+        "shelve",
+        "project",
+        "license",
+        "future",
+        "angry",
+        "motive",
+        "orion"
+      ],
+      "importance": 2
+    },
+    {
+      "id": "F_N_ZENTRIX_MEETING",
+      "kind": "fact",
+      "text": "Nisha admits she met a Zentrix Semiconductors vice-president on 10 December about a job offer.",
+      "board_title": "Nisha met Zentrix (10 Dec)",
+      "category": "motive",
+      "topics": [
+        "zentrix",
+        "meeting",
+        "offer",
+        "job",
+        "competitor",
+        "rival"
+      ],
+      "importance": 3
+    },
+    {
+      "id": "F_N_REENTRY",
+      "kind": "fact",
+      "text": "Nisha re-entered the building through the propped loading-dock door at 2:09 AM.",
+      "board_title": "Nisha re-entered via the dock",
+      "category": "opportunity",
+      "topics": [
+        "dock",
+        "came back",
+        "re-enter",
+        "inside",
+        "back in"
+      ],
+      "story_time": "02:09",
+      "importance": 3,
+      "leak_patterns": [
+        "\\bi (came|went|walked|slipped) back (in|inside)\\b",
+        "\\bthrough the (loading )?dock\\b"
+      ]
+    },
+    {
+      "id": "F_N_TOOK_BADGE",
+      "kind": "fact",
+      "text": "Nisha took badge #412 from the pantry hook at 2:11 AM and put it back at 2:31 AM.",
+      "board_title": "Nisha took badge #412",
+      "category": "means",
+      "topics": [
+        "badge",
+        "hook",
+        "pantry",
+        "took"
+      ],
+      "story_time": "02:11",
+      "importance": 3,
+      "leak_patterns": [
+        "\\bi (took|borrowed|used) (his|rahul's|the) badge\\b",
+        "\\bfrom the (pantry )?hook\\b"
+      ]
+    },
+    {
+      "id": "F_N_GUILT",
+      "kind": "fact",
+      "text": "Nisha opened Vault B and carried Orion-7 out hidden in her steel thermal flask.",
+      "board_title": "Nisha stole Orion-7",
+      "category": "means",
+      "topics": [
+        "stole",
+        "took the chip",
+        "flask",
+        "orion"
+      ],
+      "story_time": "02:16",
+      "importance": 3,
+      "leak_patterns": [
+        "\\bi (took|stole|have|hid) (it|the chip|orion)\\b",
+        "\\bin my flask\\b"
+      ]
+    },
+    {
+      "id": "F_R_HOOK",
+      "kind": "fact",
+      "text": "Rahul left badge #412 hanging on the pantry hook from 1:40 to 2:40 AM while he cleaned.",
+      "board_title": "Badge #412 on pantry hook 01:40-02:40",
+      "category": "means",
+      "topics": [
+        "badge",
+        "412",
+        "hook",
+        "pantry",
+        "left",
+        "cleaning"
+      ],
+      "story_time": "01:40",
+      "importance": 3
+    },
+    {
+      "id": "F_R_DOCK",
+      "kind": "fact",
+      "text": "Rahul propped the loading-dock door open with a mop bucket from about 2:00 to 2:35 AM to smoke outside.",
+      "board_title": "Loading dock propped open 02:00-02:35",
+      "category": "opportunity",
+      "topics": [
+        "dock",
+        "loading",
+        "door",
+        "back door",
+        "smoke",
+        "propped",
+        "entrance"
+      ],
+      "story_time": "02:00",
+      "importance": 3
+    },
+    {
+      "id": "F_R_DESK_EMPTY",
+      "kind": "fact",
+      "text": "At 2:05 AM Rahul saw the security desk empty.",
+      "board_title": "Security desk empty at 02:05",
+      "category": "alibi",
+      "topics": [
+        "security",
+        "desk",
+        "empty",
+        "guard",
+        "vikram"
+      ],
+      "story_time": "02:05",
+      "importance": 2
+    },
+    {
+      "id": "F_R_SIGHTING",
+      "kind": "fact",
+      "text": "Around 2:12 AM Rahul saw someone in a white lab coat with a red lanyard and a steel flask walk from the pantry toward the R&D corridor; he did not see the face.",
+      "board_title": "Lab-coat figure, red lanyard, flask 02:12",
+      "category": "identity",
+      "topics": [
+        "saw",
+        "someone",
+        "anyone",
+        "person",
+        "lab coat",
+        "corridor",
+        "notice",
+        "flask",
+        "lanyard"
+      ],
+      "story_time": "02:12",
+      "importance": 3
+    },
+    {
+      "id": "F_T_BAY3",
+      "kind": "fact",
+      "text": "Tara was in Server Bay 3 from 2:10 to 2:20 AM.",
+      "board_title": "Tara in Server Bay 3 02:10-02:20",
+      "category": "alibi",
+      "topics": [
+        "server",
+        "bay",
+        "where",
+        "there",
+        "building"
+      ],
+      "story_time": "02:10",
+      "importance": 2
+    },
+    {
+      "id": "F_T_MINING",
+      "kind": "fact",
+      "text": "Tara secretly runs crypto-mining rigs on Helix servers and came in to restart them.",
+      "board_title": "Tara's secret crypto rigs",
+      "category": "motive",
+      "topics": [
+        "crypto",
+        "mining",
+        "rigs",
+        "why",
+        "reason",
+        "restart"
+      ],
+      "importance": 1
+    },
+    {
+      "id": "F_T_BEEP",
+      "kind": "fact",
+      "text": "At 2:15 AM, leaving Server Bay 3, Tara heard the vault-corridor door beep and glimpsed someone from behind wearing a yellow scarf.",
+      "board_title": "Corridor beep + yellow scarf 02:15",
+      "category": "identity",
+      "topics": [
+        "beep",
+        "heard",
+        "corridor",
+        "vault",
+        "scarf",
+        "saw",
+        "someone",
+        "anyone"
+      ],
+      "story_time": "02:15",
+      "importance": 3
+    },
+    {
+      "id": "F_BACKUP_REC",
+      "kind": "fact",
+      "text": "The vault-corridor camera keeps recording to an encrypted DVR backup partition even when its live view is switched off.",
+      "board_title": "Corridor cam still recorded (DVR)",
+      "category": "access",
+      "topics": [
+        "camera",
+        "cameras",
+        "cctv",
+        "recording",
+        "backup",
+        "dvr",
+        "live view",
+        "footage"
+      ],
+      "importance": 3
+    },
+    {
+      "id": "F_CODE_B",
+      "kind": "fact",
+      "text": "IT's half of the DVR archive code is 2-9.",
+      "board_title": "Code half (IT): 29",
+      "category": "access",
+      "topics": [
+        "code",
+        "archive",
+        "dvr",
+        "digits",
+        "half",
+        "it half"
+      ],
+      "importance": 3
+    },
+    {
+      "id": "E_THERMAL_PASTE",
+      "kind": "evidence",
+      "text": "Forensics: the vault keypad was wiped, but lab-grade thermal paste residue remains on its edge, the kind used in the R&D chip lab.",
+      "board_title": "Thermal paste on vault keypad",
+      "category": "identity",
+      "topics": [
+        "keypad",
+        "prints",
+        "fingerprints",
+        "residue",
+        "paste",
+        "forensics",
+        "lab"
+      ],
+      "importance": 2
+    },
+    {
+      "id": "E_FIBERS",
+      "kind": "evidence",
+      "text": "Forensics: mustard-yellow wool fibres were caught on the Vault Room B door handle.",
+      "board_title": "Yellow wool fibres on vault handle",
+      "category": "identity",
+      "topics": [
+        "fibres",
+        "fibers",
+        "wool",
+        "yellow",
+        "handle",
+        "trace",
+        "forensics"
+      ],
+      "importance": 3
+    },
+    {
+      "id": "E_GATE_CAM_NISHA",
+      "kind": "evidence",
+      "text": "Main-gate camera, 1:55 AM: Nisha walks out wearing a mustard-yellow scarf and carrying a steel flask.",
+      "board_title": "Gate cam: Nisha leaves 01:55",
+      "category": "identity",
+      "topics": [
+        "gate",
+        "camera",
+        "footage",
+        "nisha",
+        "leaving",
+        "1:55",
+        "scarf",
+        "flask"
+      ],
+      "story_time": "01:55",
+      "importance": 3
+    },
+    {
+      "id": "E_ANPR_NISHA",
+      "kind": "evidence",
+      "text": "Parking ANPR log: Nisha's car left parking level P2 at 2:41 AM.",
+      "board_title": "Nisha's car exits P2 at 02:41",
+      "category": "opportunity",
+      "topics": [
+        "parking",
+        "car",
+        "anpr",
+        "number plate",
+        "logs",
+        "nisha",
+        "2:41"
+      ],
+      "story_time": "02:41",
+      "importance": 3
+    },
+    {
+      "id": "E_ANPR_VIKRAM",
+      "kind": "evidence",
+      "text": "Parking sensors and dashcam: Vikram sat in his car on level P2 with the engine running from 1:50 to 2:25 AM.",
+      "board_title": "Vikram in his car 01:50-02:25",
+      "category": "alibi",
+      "topics": [
+        "parking",
+        "car",
+        "dashcam",
+        "engine",
+        "logs",
+        "vikram",
+        "p2"
+      ],
+      "story_time": "01:50",
+      "importance": 2
+    },
+    {
+      "id": "E_GATE_LOG_TARA",
+      "kind": "evidence",
+      "text": "Main-gate badge log: Tara Mehta badged in at 2:07 AM and out at 2:22 AM.",
+      "board_title": "Tara badged in 02:07, out 02:22",
+      "category": "alibi",
+      "topics": [
+        "gate",
+        "badge log",
+        "logs",
+        "tara",
+        "entry",
+        "2:07"
+      ],
+      "story_time": "02:07",
+      "importance": 2
+    },
+    {
+      "id": "E_CCTV_BACKUP",
+      "kind": "evidence",
+      "text": "DVR backup recording: at 2:14 AM a person in a white lab coat, red lanyard and mustard-yellow scarf, carrying a steel flask, enters the vault corridor; at 2:29 AM the same person leaves toward the loading dock.",
+      "board_title": "DVR: scarf, flask, red lanyard 02:14",
+      "category": "identity",
+      "topics": [
+        "recording",
+        "footage",
+        "dvr",
+        "corridor",
+        "scarf",
+        "flask",
+        "lab coat",
+        "lanyard"
+      ],
+      "story_time": "02:14",
+      "importance": 3
+    },
+    {
+      "id": "E_TIP_ZENTRIX",
+      "kind": "evidence",
+      "text": "Anonymous tip: Dr. Nisha Kapoor met a Zentrix Semiconductors vice-president on 10 December. 'Bring Orion-7 and name your price.'",
+      "board_title": "Tip: Nisha and Zentrix (10 Dec)",
+      "category": "motive",
+      "topics": [
+        "zentrix",
+        "tip",
+        "offer",
+        "meeting",
+        "competitor",
+        "price"
+      ],
+      "importance": 3
+    }
+  ],
+  "lies": [
+    {
+      "id": "L_V_DESK",
+      "speaker": "vikram",
+      "text": "Vikram says he was at the security desk all night and never left the monitors.",
+      "spoken": "I was at the security desk all night. I never left the monitors.",
+      "topics": [
+        "desk",
+        "where",
+        "night",
+        "monitors",
+        "left",
+        "post"
+      ],
+      "covers": [
+        "F_V_NAP"
+      ],
+      "broken_by": [
+        "F_R_DESK_EMPTY",
+        "E_ANPR_VIKRAM"
+      ],
+      "break_condition": {},
+      "on_break": {
+        "stress": 20,
+        "trust": -5,
+        "reveals": [
+          "F_V_NAP"
+        ]
+      }
+    },
+    {
+      "id": "L_N_LEFT",
+      "speaker": "nisha",
+      "text": "Nisha says she left at 1:55 AM and drove straight home.",
+      "spoken": "I left at one fifty-five and drove straight home.",
+      "topics": [
+        "left",
+        "leave",
+        "home",
+        "where",
+        "alibi",
+        "1:55",
+        "night",
+        "after"
+      ],
+      "covers": [
+        "F_N_REENTRY"
+      ],
+      "broken_by": [
+        "E_ANPR_NISHA",
+        "E_CCTV_BACKUP"
+      ],
+      "break_condition": {},
+      "on_break": {
+        "stress": 25,
+        "trust": -5,
+        "reveals": []
+      },
+      "fallback_lie": "L_N_CAR"
+    },
+    {
+      "id": "L_N_CAR",
+      "speaker": "nisha",
+      "text": "Nisha says she sat in her car on calls until 2:40 AM and never went back inside.",
+      "spoken": "Fine. I sat in my car on calls with Taiwan until two forty. I never went back inside.",
+      "topics": [
+        "car",
+        "calls",
+        "inside",
+        "back",
+        "building",
+        "where",
+        "left",
+        "after"
+      ],
+      "covers": [
+        "F_N_REENTRY"
+      ],
+      "broken_by": [
+        "E_CCTV_BACKUP",
+        "E_FIBERS",
+        "F_T_BEEP"
+      ],
+      "break_condition": {
+        "never": true
+      },
+      "on_break": {
+        "stress": 0,
+        "trust": 0,
+        "reveals": []
+      },
+      "starts_active": false
+    },
+    {
+      "id": "L_N_CAMERA",
+      "speaker": "nisha",
+      "text": "Nisha says she never asked anyone to touch the cameras.",
+      "spoken": "I never asked anyone to touch the cameras.",
+      "topics": [
+        "camera",
+        "cameras",
+        "cctv",
+        "corridor",
+        "live view",
+        "infrared",
+        "switched off"
+      ],
+      "covers": [
+        "F_V_CAM"
+      ],
+      "broken_by": [
+        "F_V_CAM"
+      ],
+      "break_condition": {
+        "stress_gte": 60
+      },
+      "on_break": {
+        "stress": 15,
+        "trust": -5,
+        "reveals": [
+          "F_V_CAM"
+        ]
+      }
+    },
+    {
+      "id": "L_N_ZENTRIX",
+      "speaker": "nisha",
+      "text": "Nisha says she has never had any contact with Zentrix.",
+      "spoken": "Zentrix? I've never had any contact with them.",
+      "topics": [
+        "zentrix",
+        "competitor",
+        "rival",
+        "offer",
+        "job",
+        "meeting"
+      ],
+      "covers": [
+        "F_N_ZENTRIX_MEETING"
+      ],
+      "broken_by": [
+        "E_TIP_ZENTRIX"
+      ],
+      "break_condition": {},
+      "on_break": {
+        "stress": 20,
+        "trust": -5,
+        "reveals": [
+          "F_N_ZENTRIX_MEETING"
+        ]
+      }
+    },
+    {
+      "id": "L_R_BADGE",
+      "speaker": "rahul",
+      "text": "Rahul says his badge was with him the whole night.",
+      "spoken": "My badge was with me the whole night, sir, I swear.",
+      "topics": [
+        "badge",
+        "412",
+        "card",
+        "access",
+        "pocket"
+      ],
+      "covers": [
+        "F_R_HOOK"
+      ],
+      "broken_by": [
+        "E_VAULT_LOG",
+        "F_PIN_HOLDERS"
+      ],
+      "break_condition": {
+        "trust_gte": 55,
+        "stress_gte": 70
+      },
+      "on_break": {
+        "stress": 10,
+        "trust": 5,
+        "reveals": [
+          "F_R_HOOK"
+        ]
+      }
+    },
+    {
+      "id": "L_T_HOME",
+      "speaker": "tara",
+      "text": "Tara says she was home asleep all night and never came in.",
+      "spoken": "I was home asleep all night. I never came in.",
+      "topics": [
+        "where",
+        "night",
+        "home",
+        "alibi",
+        "building",
+        "came in",
+        "server",
+        "bay"
+      ],
+      "covers": [
+        "F_T_BAY3"
+      ],
+      "broken_by": [
+        "F_V_TARA_CAM",
+        "E_GATE_LOG_TARA"
+      ],
+      "break_condition": {},
+      "on_break": {
+        "stress": 25,
+        "trust": -5,
+        "reveals": [
+          "F_T_BAY3"
+        ]
+      }
+    }
+  ],
+  "contradictions": [
+    {
+      "id": "C_DESK",
+      "claim": "L_V_DESK",
+      "refuted_by": [
+        "F_R_DESK_EMPTY",
+        "E_ANPR_VIKRAM"
+      ],
+      "severity": "hard",
+      "explanation": "Vikram says he never left the desk, but it was empty at 02:05 and his car was occupied 01:50-02:25."
+    },
+    {
+      "id": "C_NISHA_LEFT",
+      "claim": "L_N_LEFT",
+      "refuted_by": [
+        "E_ANPR_NISHA",
+        "E_CCTV_BACKUP"
+      ],
+      "severity": "hard",
+      "explanation": "Nisha says she drove home at 01:55, but she was still on site long after."
+    },
+    {
+      "id": "C_NISHA_CAR",
+      "claim": "L_N_CAR",
+      "refuted_by": [
+        "E_CCTV_BACKUP"
+      ],
+      "severity": "hard",
+      "explanation": "Nisha says she never went back inside, but the DVR shows her scarf, flask and red lanyard in the vault corridor at 02:14."
+    },
+    {
+      "id": "C_NISHA_CAMERA",
+      "claim": "L_N_CAMERA",
+      "refuted_by": [
+        "F_V_CAM"
+      ],
+      "severity": "hard",
+      "explanation": "Nisha denies touching the cameras, but Vikram says she asked him to switch off the corridor live view."
+    },
+    {
+      "id": "C_NISHA_ZENTRIX",
+      "claim": "L_N_ZENTRIX",
+      "refuted_by": [
+        "E_TIP_ZENTRIX"
+      ],
+      "severity": "hard",
+      "explanation": "Nisha denies any contact with Zentrix; the tip says she met their vice-president on 10 December."
+    },
+    {
+      "id": "C_TARA_HOME",
+      "claim": "L_T_HOME",
+      "refuted_by": [
+        "F_V_TARA_CAM",
+        "E_GATE_LOG_TARA"
+      ],
+      "severity": "hard",
+      "explanation": "Tara says she was home, but she badged in at 02:07 and was on camera in Server Bay 3."
+    },
+    {
+      "id": "C_RAHUL_BADGE",
+      "claim": "L_R_BADGE",
+      "refuted_by": [
+        "F_PIN_HOLDERS"
+      ],
+      "severity": "soft",
+      "explanation": "Rahul says his badge never left him, yet it opened the vault with a PIN he does not know."
+    }
+  ],
+  "vault": {
+    "label": "DVR backup archive",
+    "code": "4829",
+    "discovered_by": [
+      "F_BACKUP_REC",
+      "F_TWO_PERSON"
+    ],
+    "unlocks": [
+      "E_CCTV_BACKUP"
+    ],
+    "max_attempts": 5,
+    "lockout_s": 60,
+    "success_line": "Archive unlocked. Playing the vault corridor backup from two fourteen A M. A person in a white lab coat, red lanyard and a mustard-yellow scarf, carrying a steel flask, walks to the vault. At two twenty-nine the same person leaves toward the loading dock.",
+    "failure_line": "Code rejected. {remaining} attempts left before the archive locks."
+  },
+  "variants": [
+    {
+      "id": "A",
+      "culprit": "nisha",
+      "vault_code": "4829",
+      "required_pillars": 3,
+      "pillars": [
+        {
+          "id": "presence",
+          "label": "Nisha was still on site after 1:55",
+          "any_of": [
+            [
+              "E_ANPR_NISHA"
+            ],
+            [
+              "E_CCTV_BACKUP",
+              "E_GATE_CAM_NISHA"
+            ],
+            [
+              "E_CCTV_BACKUP",
+              "F_N_SCARF"
+            ]
+          ]
+        },
+        {
+          "id": "means",
+          "label": "She had access to the badge and the PIN",
+          "any_of": [
+            [
+              "F_R_HOOK",
+              "F_PIN_HOLDERS",
+              "E_ANPR_VIKRAM"
+            ],
+            [
+              "F_R_HOOK",
+              "F_PIN_HOLDERS",
+              "F_RED_LANYARD",
+              "E_CCTV_BACKUP"
+            ]
+          ]
+        },
+        {
+          "id": "identity",
+          "label": "The figure in the corridor is Nisha",
+          "any_of": [
+            [
+              "E_CCTV_BACKUP",
+              "E_GATE_CAM_NISHA"
+            ],
+            [
+              "E_CCTV_BACKUP",
+              "F_N_SCARF"
+            ],
+            [
+              "E_FIBERS",
+              "E_GATE_CAM_NISHA"
+            ],
+            [
+              "F_T_BEEP",
+              "F_N_SCARF",
+              "F_R_SIGHTING"
+            ]
+          ]
+        },
+        {
+          "id": "motive",
+          "label": "She had a reason",
+          "any_of": [
+            [
+              "E_TIP_ZENTRIX"
+            ],
+            [
+              "F_N_ZENTRIX_MEETING"
+            ],
+            [
+              "F_N_PROJECT_SHELVED"
+            ]
+          ]
+        }
+      ],
+      "tip": {
+        "item": "E_TIP_ZENTRIX",
+        "sms_body": "Anonymous: Ask Dr. Nisha Kapoor about her coffee with Zentrix Semiconductors on Dec 10. 'Bring Orion-7 and name your price.' - a friend",
+        "trigger": {
+          "vault_unlocked": true,
+          "hero_items_gte": 12,
+          "elapsed_s_gte": 420
+        }
+      },
+      "timeline_truth": [
+        {
+          "time": "23:05",
+          "text": "Nisha asks Vikram to switch off the vault-corridor camera's live view. The DVR backup keeps recording."
+        },
+        {
+          "time": "01:40",
+          "text": "Rahul hangs badge #412 on the pantry hook while he cleans."
+        },
+        {
+          "time": "01:50",
+          "text": "Vikram leaves the desk to sleep in his car."
+        },
+        {
+          "time": "01:55",
+          "text": "Nisha badges out at the main gate, scarf and flask in hand, and waits in her car."
+        },
+        {
+          "time": "02:00",
+          "text": "Rahul props the loading-dock door open to smoke."
+        },
+        {
+          "time": "02:07",
+          "text": "Tara badges in to restart her crypto rigs and reaches Server Bay 3 at 02:10."
+        },
+        {
+          "time": "02:09",
+          "text": "Nisha slips back in through the propped loading dock."
+        },
+        {
+          "time": "02:11",
+          "text": "Nisha takes badge #412 from the pantry hook."
+        },
+        {
+          "time": "02:12",
+          "text": "Rahul glimpses a lab-coat figure with a red lanyard and a flask."
+        },
+        {
+          "time": "02:14",
+          "text": "The DVR backup records Nisha entering the vault corridor."
+        },
+        {
+          "time": "02:15",
+          "text": "Tara hears the corridor door beep and glimpses a yellow scarf."
+        },
+        {
+          "time": "02:16",
+          "text": "Vault B opens with badge #412 and Nisha's PIN; Orion-7 goes into her flask."
+        },
+        {
+          "time": "02:22",
+          "text": "Tara leaves through the main gate."
+        },
+        {
+          "time": "02:25",
+          "text": "Vikram returns to the desk."
+        },
+        {
+          "time": "02:29",
+          "text": "Nisha leaves the corridor toward the dock and returns the badge to the hook at 02:31."
+        },
+        {
+          "time": "02:35",
+          "text": "Rahul closes the loading-dock door."
+        },
+        {
+          "time": "02:41",
+          "text": "Nisha's car exits parking level P2."
+        },
+        {
+          "time": "06:30",
+          "text": "The morning shift finds Vault B empty."
+        }
+      ],
+      "endings": {
+        "correct_strong": {
+          "speaker": "nisha",
+          "mode": "llm_confession",
+          "must_mention": [
+            "F_N_REENTRY",
+            "F_N_TOOK_BADGE",
+            "F_N_GUILT"
+          ],
+          "fallback": [
+            "[sighs] Fine. I came back in through the loading dock Rahul left open.",
+            "I took his badge off the pantry hook, opened Vault B with my own PIN, and carried Orion-7 out in my flask.",
+            "They were going to bury my work. Zentrix wasn't."
+          ],
+          "wrap_up": {
+            "speaker": "meera",
+            "line": "It's over, {hero_first}. Let's bring the chip home."
+          }
+        },
+        "correct_weak": {
+          "speaker": "nisha",
+          "lines": [
+            "A scarf and a flask, Inspector? Half of Bengaluru owns both.",
+            "I'll be speaking to my lawyer now."
+          ],
+          "wrap_up": {
+            "speaker": "kabir",
+            "line": "We've got her, boss, but a judge will want more than this."
+          }
+        },
+        "wrong": {
+          "wrap_up": {
+            "speaker": "kabir",
+            "line": "{hero_first}... the person on that recording wore a red engineering lanyard and a yellow scarf. We've got the wrong person."
+          }
+        },
+        "control_close": "Case file closed. The full timeline is on your board."
+      },
+      "overrides": {}
+    }
+  ]
+}
