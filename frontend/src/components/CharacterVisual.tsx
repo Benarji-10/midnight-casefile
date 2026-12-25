@@ -24,16 +24,15 @@ interface CharacterVisualProps {
 
 /**
  * Renders the stylized animated portrait for any character.
- * Officers use the generated neo-noir JPGs directly; case characters check `/assets/<id>.jpg` first
- * and seamlessly render bespoke animated cel-shaded noir SVG portraits if no custom image file is present.
+ * Officers use the generated neo-noir JPGs in `/assets/`; case characters render bespoke
+ * animated cel-shaded noir SVG portraits (add an ID to REAL_PORTRAITS when adding a custom JPG).
  */
 export function CharacterVisual({ id, name, color, className, speaking = false }: CharacterVisualProps) {
   const [imgFailed, setImgFailed] = useState(false);
   const file = FILE_NAME[id];
-  const tryImg = !!file && !imgFailed && (REAL_PORTRAITS.has(id) || true);
   const style = { "--c": color } as CSSProperties;
 
-  if (tryImg && REAL_PORTRAITS.has(id)) {
+  if (REAL_PORTRAITS.has(id) && file && !imgFailed) {
     return (
       <div className={cx("char-vis", speaking && "char-vis-speaking", className)} style={style}>
         <img
@@ -41,28 +40,6 @@ export function CharacterVisual({ id, name, color, className, speaking = false }
           alt={name}
           className="char-vis-img"
           onError={() => setImgFailed(true)}
-          draggable={false}
-        />
-      </div>
-    );
-  }
-
-  if (tryImg && file && !REAL_PORTRAITS.has(id)) {
-    return (
-      <div className={cx("char-vis", speaking && "char-vis-speaking", className)} style={style}>
-        <NoirPortraitSvg id={id} color={color} name={name} />
-        <img
-          src={`/assets/${file}.jpg`}
-          alt={name}
-          className="char-vis-img char-vis-overlay"
-          style={{ display: "none" }}
-          onLoad={(e) => {
-            e.currentTarget.style.display = "block";
-          }}
-          onError={(e) => {
-            e.currentTarget.remove();
-            setImgFailed(true);
-          }}
           draggable={false}
         />
       </div>
