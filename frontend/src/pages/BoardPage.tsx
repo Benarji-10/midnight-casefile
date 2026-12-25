@@ -123,7 +123,14 @@ export function BoardPage({ sid, token, initial, health, onLeave, onNewCase }: B
     [command, focus]
   );
 
-  const watchThread = useCallback((officer: OfficerId) => setWatch(officer === focus ? null : officer), [focus]);
+  const watchThread = useCallback(
+    (officer: OfficerId) => {
+      setWatch(officer === focus ? null : officer);
+      // Also patch live audio onto whichever officer's conversations the Chief clicks to watch.
+      if (officer !== focus && phase !== "ended") void command({ type: "focus", officer });
+    },
+    [command, focus, phase]
+  );
 
   const say = useCallback((text: string) => voice.say(text), [voice]);
 

@@ -18,7 +18,7 @@ interface CommandBarProps {
 
 const PLACEHOLDERS: Record<Phase, string> = {
   briefing: "Aryan, take the case.",
-  investigation: "Talk to your squad: “Meera, ask Tara about the cameras”, “Status?”, “I think it's Vikram”",
+  investigation: "Talk to your squad: “Meera, ask Rhea about the hatch”, “Status?”, “I think it's Aryan”",
   closing: "“Go ahead” to send Aryan in, or name your call: “I think it's …”",
   arrest: "The arrest is under way.",
   ended: "The case is closed.",

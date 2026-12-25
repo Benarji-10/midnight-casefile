@@ -22,6 +22,30 @@ export function clockTime(iso: string | null | undefined): string {
   return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 }
 
+/** Local wall-clock time with seconds for clear conversation & subtitle timestamps. */
+export function clockTimeWithSeconds(iso: string | null | undefined): string {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+}
+
+/** Readable start–end timestamp range for a scene card (with duration when closed). */
+export function sceneTimeRange(startedAt: string | null | undefined, endedAt: string | null | undefined, live: boolean): string {
+  const start = clockTimeWithSeconds(startedAt);
+  if (!start) return "";
+  if (live || !endedAt) return `Started ${start}`;
+  const end = clockTimeWithSeconds(endedAt);
+  const sMs = startedAt ? new Date(startedAt).getTime() : NaN;
+  const eMs = new Date(endedAt).getTime();
+  if (!Number.isNaN(sMs) && !Number.isNaN(eMs) && eMs >= sMs) {
+    const secs = Math.round((eMs - sMs) / 1000);
+    const dur = secs >= 60 ? `${Math.floor(secs / 60)}m ${secs % 60}s` : `${secs}s`;
+    return `${start} – ${end} · ${dur}`;
+  }
+  return `${start} – ${end}`;
+}
+
 export type CastIndex = Record<string, CastMember>;
 
 export function indexCast(cast: CastMember[]): CastIndex {
